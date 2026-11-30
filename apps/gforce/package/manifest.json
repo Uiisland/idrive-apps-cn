@@ -164,6 +164,12 @@
         "statusActualValueTorque2": "rs",
         "statusFESVehicleDynamicSwitchHMI": "rs"
       }
+    },
+    "de.bmw.infotainment.KombiIF": {
+      "instances": "1",
+      "attributes": {
+        "statusShowTimeDate": "rs"
+      }
     }
   },
   "services": {

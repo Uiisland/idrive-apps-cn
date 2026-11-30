@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/cauliflowermossgrape/idrive7-apps",
-  "commit": "f54fc279d309ca12eba129b676d755c6f02f5a06",
+  "commit": "c7497ca4e0118411899c45cdf2eea3b4dc84c99b",
   "language": "zh-CN",
   "sdk": "Excluded; donor-linked by mgu-deploy",
   "adaptations": [
@@ -9,17 +9,17 @@
     "Numeric three-part CN versions"
   ],
   "component": "edrive",
-  "upstreamVersion": "2.11.7",
-  "releaseVersion": "2.11.8",
+  "upstreamVersion": "2.11.12",
+  "releaseVersion": "2.11.13",
   "cnRevision": 1,
   "adaptedSourceFilesSha256": {
-    "apps/edrive/app.json": "e9043d361ed764cc03c6dadc417fe058c6f2684cea78da77fa0ca49ee4275471",
+    "apps/edrive/app.json": "47b8892e5b4076e577561c7d773438c973887cb32e7e31331741b36797e79265",
     "apps/edrive/battery12.js": "8d14fc3d5d7b79f0f3ad1ddc5f172365590266ccceaa70e005fa80693ddbb924",
-    "apps/edrive/fastkw.js": "cdd5cf356f11f80584ba0de81ac87c3ba12fb95307248320649e590e856ac7e7",
+    "apps/edrive/fastkw.js": "b4bbc9759f0033b216bbb864f138a5d14962ec693230eafd03cdadbbd07f0cd2",
     "apps/edrive/icon.png": "10d717626ce9138b365f289a367c76dcd2c611979a75fc43cdf81ece4f0c3d0a",
     "apps/edrive/linkqueue.js": "ccf468a51dbeddaf79cf50ca792c3a44df5db71b33867b6d3410a98d33948a28",
-    "apps/edrive/live.js": "b69d908bf1138f7d8890e8de164bd82fd2e164ff27eeffc916602c71894532a3",
-    "apps/edrive/main.js": "8df7fc2e866c0422db43ead73c2d1df5d151cd1a287a8c6cd2e37761099aac12",
-    "apps/edrive/range.js": "64b3f77fa49d4cf7cc54758d3faf871c45322001bda43ead53eed7db94217b34"
+    "apps/edrive/live.js": "537428e5c71f67f80163ce3a9cd69c88249963847f8a086a2d5f7834176f8b47",
+    "apps/edrive/main.js": "5611b52937e7426861c47717e40e1fd4d3e4e119c0284dab21b51ad0c86fb193",
+    "apps/edrive/range.js": "d75d02af91fa555337c3473c05616ed4a7dd5bb30f88984c243a4e603e69e6f8"
   }
 }

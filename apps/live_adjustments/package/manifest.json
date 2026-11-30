@@ -204,6 +204,12 @@
         "ActualSteeringAngleDriver": "s",
         "actualSteeringAngleDriverNoCRC": "s"
       }
+    },
+    "de.bmw.infotainment.KombiIF": {
+      "instances": "1",
+      "attributes": {
+        "statusShowTimeDate": "rs"
+      }
     }
   },
   "services": {

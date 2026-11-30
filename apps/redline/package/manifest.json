@@ -190,7 +190,8 @@
     "de.bmw.infotainment.misc.MDrive": {
       "instances": "1",
       "attributes": {
-        "dataDisplayGearbox": "s"
+        "dataDisplayGearbox": "s",
+        "controlDisplayMSystems": "rs"
       }
     },
     "de.bmw.infrastructure.analytics.BasicDataSet": {
@@ -225,7 +226,8 @@
     "de.bmw.infotainment.KombiIF": {
       "instances": "1",
       "attributes": {
-        "statusDisplayElectricalPowerDistribution": "rs"
+        "statusDisplayElectricalPowerDistribution": "rs",
+        "statusShowTimeDate": "rs"
       }
     },
     "de.bmw.infotainment.lsc.LSCDataSink": {

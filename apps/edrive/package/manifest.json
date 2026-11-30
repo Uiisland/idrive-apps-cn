@@ -200,7 +200,8 @@
     "de.bmw.infotainment.KombiIF": {
       "instances": "1",
       "attributes": {
-        "statusDisplayElectricalPowerDistribution": "rs"
+        "statusDisplayElectricalPowerDistribution": "rs",
+        "statusShowTimeDate": "rs"
       }
     },
     "de.bmw.infotainment.drivingexcitement.Efficiencytainment2": {

@@ -150,6 +150,12 @@
         "statusRotaryEncoderState": "rs",
         "statusPushButtonsState": "rs"
       }
+    },
+    "de.bmw.infotainment.KombiIF": {
+      "instances": "1",
+      "attributes": {
+        "statusShowTimeDate": "rs"
+      }
     }
   },
   "services": {

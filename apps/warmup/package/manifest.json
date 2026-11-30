@@ -156,7 +156,8 @@
     "de.bmw.infotainment.KombiIF": {
       "instances": "1",
       "attributes": {
-        "statusRangeTankStatus": "rs"
+        "statusRangeTankStatus": "rs",
+        "statusShowTimeDate": "rs"
       }
     },
     "de.bmw.infotainment.vehicle.TPMS": {

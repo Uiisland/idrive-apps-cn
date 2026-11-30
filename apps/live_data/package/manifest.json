@@ -199,7 +199,8 @@
         "statusRangeTankStatus": "rs",
         "statusBordcomputerAverage": "rs",
         "statusBordcomputerTravelData": "rs",
-        "statusDisplayElectricalPowerDistribution": "rs"
+        "statusDisplayElectricalPowerDistribution": "rs",
+        "statusShowTimeDate": "rs"
       }
     },
     "de.bmw.infrastructure.VehicleInformation": {

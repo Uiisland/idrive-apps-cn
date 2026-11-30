@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "cluster_themes",
-  "version": "0.19.12",
+  "version": "0.19.13",
   "tree": "package",
   "modules": [
     "src/sdk.js"

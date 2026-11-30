@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/cauliflowermossgrape/idrive7-apps",
-  "commit": "f54fc279d309ca12eba129b676d755c6f02f5a06",
+  "commit": "c7497ca4e0118411899c45cdf2eea3b4dc84c99b",
   "language": "zh-CN",
   "sdk": "Excluded; donor-linked by mgu-deploy",
   "adaptations": [
@@ -9,12 +9,12 @@
     "Numeric three-part CN versions"
   ],
   "component": "live_data",
-  "upstreamVersion": "1.2.1",
-  "releaseVersion": "1.2.2",
+  "upstreamVersion": "1.2.5",
+  "releaseVersion": "1.2.6",
   "cnRevision": 1,
   "adaptedSourceFilesSha256": {
     "apps/live_data/README.md": "64917a3710425099d7cdfd2eb2dd972ea83a6b124855620a5d12d99228ca79c6",
-    "apps/live_data/app.json": "83993c05ddee084160dce1777935389e5c5b0f8c5d9e048c3f4b12ee4b05d0df",
+    "apps/live_data/app.json": "709b87054945843f19e18d8d721b5c86abebb9bffc906201dfbfadd943f201c5",
     "apps/live_data/builtin/BATT48.json": "8d0cbc48d8003eac3eaae6fc718a48498ba3a4a25bd41054442a390aad44e305",
     "apps/live_data/builtin/BATT48.meta.json": "376299d8de8429395933eda93303bb6b4336c51b1b3a40884e8cb94430511a42",
     "apps/live_data/builtin/DME8FF_R.en.json": "607bc2affd6160eda4f1938995c1e2ce6d71161dadbf406a0ba57be058f06ce8",

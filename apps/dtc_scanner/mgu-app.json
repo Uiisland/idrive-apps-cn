@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "dtc_scanner",
-  "version": "2.15.2",
+  "version": "2.15.5",
   "tree": "package",
   "modules": [
     "src/sdk.js"

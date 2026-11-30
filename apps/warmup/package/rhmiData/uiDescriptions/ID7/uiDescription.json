@@ -29,7 +29,7 @@
     },
     "3": {
      "type": "button",
-     "name": "BTN_PREV",
+     "name": "BTN_PREV_DRIVE",
      "properties": {
       "Focusable": {
        "value": 3,
@@ -39,7 +39,7 @@
      "rows": [
       {
        "Text": {
-        "value": "SID_WARMUP_BTN_PREV",
+        "value": "SID_WARMUP_BTN_PREV_DRIVE",
         "type": "StringId"
        }
       }

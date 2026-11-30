@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/cauliflowermossgrape/idrive7-apps",
-  "commit": "f54fc279d309ca12eba129b676d755c6f02f5a06",
+  "commit": "c7497ca4e0118411899c45cdf2eea3b4dc84c99b",
   "language": "zh-CN",
   "sdk": "Excluded; donor-linked by mgu-deploy",
   "adaptations": [
@@ -9,12 +9,12 @@
     "Numeric three-part CN versions"
   ],
   "component": "ambient_config",
-  "upstreamVersion": "2.8.2",
-  "releaseVersion": "2.8.3",
+  "upstreamVersion": "2.8.5",
+  "releaseVersion": "2.8.6",
   "cnRevision": 1,
   "adaptedSourceFilesSha256": {
     "apps/ambient_config/ambient.js": "040dcf39c8011fdd22247406eacc1a5f08ca935da14859968265b4bf907b5e7f",
-    "apps/ambient_config/app.json": "93b57baa1f8a62b3f0cc4734d8c8814d936f2819f3b9a5f2ad5df8549a0f2d3a",
+    "apps/ambient_config/app.json": "dbb3373229dc43a2b1789ea8376b03bcdbe68e1bacd0f2f313e55eacb90c7db1",
     "apps/ambient_config/cabin.js": "b947ba35a338ce410df193444fda5c21046f17b5f33d5fa992f3595b0675d12a",
     "apps/ambient_config/carview.js": "285fbfcf352f76d750b99ab0dcd6f9b23841b18ff6466759a23a1cc0f8bc7b36",
     "apps/ambient_config/control.js": "f226f142389ed1120a08d88b6909e2ce30eba24d4f5369d7618cd03599678751",

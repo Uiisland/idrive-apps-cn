@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/cauliflowermossgrape/idrive7-apps",
-  "commit": "f54fc279d309ca12eba129b676d755c6f02f5a06",
+  "commit": "c7497ca4e0118411899c45cdf2eea3b4dc84c99b",
   "language": "zh-CN",
   "sdk": "Excluded; donor-linked by mgu-deploy",
   "adaptations": [
@@ -9,11 +9,11 @@
     "Numeric three-part CN versions"
   ],
   "component": "service",
-  "upstreamVersion": "1.7.1",
-  "releaseVersion": "1.7.2",
+  "upstreamVersion": "1.7.4",
+  "releaseVersion": "1.7.5",
   "cnRevision": 1,
   "adaptedSourceFilesSha256": {
-    "apps/service/app.json": "4e1f689c4a8a217525729dbf402fe023d2dafaf956fe31955b88db2ef4b51cc5",
+    "apps/service/app.json": "c37fee62f4c3d17cef9cc54dcef1b92f3983aeebcfb7e74a707f6828b6684470",
     "apps/service/battery_log.js": "efe771621f7913878fac76fb5bb5690e9d64e58f7ad901065af5cc2e8fe2452c",
     "apps/service/battery_read.js": "ae9af826de0883c60ad148262723a2afa596db2d45bddd2aab3ca0dcbbf494fe",
     "apps/service/battery_view.js": "03b266e46df118a16b7b7f3f81465f02c9faedd1f99f4db35ecbdcce8d12af74",

@@ -1,14 +1,14 @@
 {
   "repository": "https://github.com/bimmer-lab/apps",
-  "commit": "68a29e5a8bcc9ec71c0764b2598920b85a2f664a",
+  "commit": "bfecc14c23053159a461fe39f8977fa9686d66bf",
   "component": "cluster_themes",
-  "upstreamVersion": "0.19.10",
+  "upstreamVersion": "0.19.11",
   "cnRevision": 1,
-  "releaseVersion": "0.19.11",
+  "releaseVersion": "0.19.13",
   "scope": "Chinese centre-screen controls, settings, help and catalog; original instrument themes, units, signals and defaults preserved",
   "sdk": "Not included; linked on the head unit",
   "releaseChanges": [
-    "改善地图在纯图层主题中的显示兼容。",
-    "隐藏或退出主题时恢复地图，优化 M 视图布局。"
+    "新增功率单位设置，可独立选择马力或千瓦。",
+    "保留中文短名称、主题地图和原厂仪表风格。"
   ]
 }

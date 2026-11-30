@@ -1,6 +1,15 @@
 {
   "cluster-render": [
     {
+      "version": "0.8.19",
+      "changes": [
+        "修复部分 iDrive 7 仪表图层短暂显示后消失的问题。",
+        "改善地图上传节奏，降低视频和图层渲染开销。"
+      ],
+      "upstreamVersion": "0.8.18",
+      "cnRevision": 1
+    },
+    {
       "version": "0.8.16",
       "changes": [
         "降低仪表与抬头显示的资源占用，改善图层和日志处理。",
@@ -117,6 +126,15 @@
     }
   ],
   "waze-on-cluster": [
+    {
+      "version": "0.14.24",
+      "changes": [
+        "修复部分 iDrive 7 地图画面等待和刷新延迟。",
+        "改善地图缩放与异常帧处理，降低资源占用。"
+      ],
+      "upstreamVersion": "0.14.23",
+      "cnRevision": 1
+    },
     {
       "version": "0.14.22",
       "changes": [
@@ -243,6 +261,15 @@
   ],
   "robertn_waze_cluster": [
     {
+      "version": "0.6.26",
+      "changes": [
+        "改善地图设置同步与异常状态处理。",
+        "保留中文提示、全屏和显示位置设置。"
+      ],
+      "upstreamVersion": "0.6.20",
+      "cnRevision": 1
+    },
+    {
       "version": "0.6.25",
       "changes": [
         "降低后台资源占用，加快日志二维码生成。",
@@ -326,13 +353,13 @@
   "cluster_metrics": [
     {
       "version": "0.9.6",
-      "upstreamVersion": "0.9.3",
-      "cnRevision": 3,
       "changes": [
         "新增仪表转向提示，显示方向、距离和中文道路名。",
         "新增到达信息，显示预计时间、剩余时长和距离。",
         "完善导航结束清理与车机时区处理。"
-      ]
+      ],
+      "upstreamVersion": "0.9.3",
+      "cnRevision": 3
     },
     {
       "version": "0.9.5",
@@ -599,6 +626,15 @@
   ],
   "ambient_config": [
     {
+      "version": "2.8.6",
+      "changes": [
+        "改善渲染服务重连后的点击恢复，降低桌面小组件后台开销。",
+        "时间显示支持读取车机时区设置。"
+      ],
+      "upstreamVersion": "2.8.5",
+      "cnRevision": 1
+    },
+    {
       "version": "2.7.28",
       "changes": [
         "新增白天关闭和两侧车门灯带提示选项。",
@@ -698,6 +734,15 @@
   ],
   "brake_test": [
     {
+      "version": "1.5.30",
+      "changes": [
+        "改善渲染服务重连后的点击恢复，降低桌面小组件后台开销。",
+        "时间显示支持读取车机时区设置。"
+      ],
+      "upstreamVersion": "1.5.29",
+      "cnRevision": 1
+    },
+    {
       "version": "1.5.26",
       "changes": [
         "优化应用图标与后台资源释放。"
@@ -748,6 +793,15 @@
     }
   ],
   "car_vitals": [
+    {
+      "version": "2.28.4",
+      "changes": [
+        "改善渲染服务重连后的点击恢复，降低桌面小组件后台开销。",
+        "时间显示支持读取车机时区设置。"
+      ],
+      "upstreamVersion": "2.28.3",
+      "cnRevision": 1
+    },
     {
       "version": "2.27.15",
       "changes": [
@@ -809,6 +863,15 @@
   ],
   "doom": [
     {
+      "version": "1.7.31",
+      "changes": [
+        "改善渲染服务重连后的点击恢复，降低桌面小组件后台开销。",
+        "时间显示支持读取车机时区设置。"
+      ],
+      "upstreamVersion": "1.7.30",
+      "cnRevision": 1
+    },
+    {
       "version": "1.7.27",
       "changes": [
         "优化应用图标与后台资源释放。"
@@ -859,6 +922,15 @@
     }
   ],
   "draggy": [
+    {
+      "version": "2.7.9",
+      "changes": [
+        "改善渲染服务重连后的点击恢复，降低桌面小组件后台开销。",
+        "时间显示支持读取车机时区设置。"
+      ],
+      "upstreamVersion": "2.7.8",
+      "cnRevision": 1
+    },
     {
       "version": "2.7.5",
       "changes": [
@@ -920,6 +992,15 @@
   ],
   "dtc_scanner": [
     {
+      "version": "2.15.5",
+      "changes": [
+        "改善渲染服务重连后的点击恢复，降低桌面小组件后台开销。",
+        "时间显示支持读取车机时区设置。"
+      ],
+      "upstreamVersion": "2.15.4",
+      "cnRevision": 1
+    },
+    {
       "version": "2.9.13",
       "changes": [
         "离开页面后停止诊断与状态订阅，减少后台占用。"
@@ -980,6 +1061,15 @@
   ],
   "dyno": [
     {
+      "version": "1.6.12",
+      "changes": [
+        "改善渲染服务重连后的点击恢复，降低桌面小组件后台开销。",
+        "时间显示支持读取车机时区设置。"
+      ],
+      "upstreamVersion": "1.6.11",
+      "cnRevision": 1
+    },
+    {
       "version": "1.6.8",
       "changes": [
         "优化应用图标与后台资源释放。"
@@ -1030,6 +1120,16 @@
     }
   ],
   "edrive": [
+    {
+      "version": "2.11.13",
+      "changes": [
+        "改善电池功率显示和纯电车型续航估算。",
+        "改善渲染服务重连后的点击恢复，降低桌面小组件后台开销。",
+        "时间显示支持读取车机时区设置。"
+      ],
+      "upstreamVersion": "2.11.12",
+      "cnRevision": 1
+    },
     {
       "version": "2.11.7",
       "changes": [
@@ -1092,6 +1192,15 @@
   ],
   "gforce": [
     {
+      "version": "1.7.5",
+      "changes": [
+        "改善渲染服务重连后的点击恢复，降低桌面小组件后台开销。",
+        "时间显示支持读取车机时区设置。"
+      ],
+      "upstreamVersion": "1.7.4",
+      "cnRevision": 1
+    },
+    {
       "version": "1.6.27",
       "changes": [
         "优化应用图标与后台资源释放。"
@@ -1143,6 +1252,15 @@
   ],
   "live_adjustments": [
     {
+      "version": "0.9.20",
+      "changes": [
+        "改善渲染服务重连后的点击恢复，降低桌面小组件后台开销。",
+        "时间显示支持读取车机时区设置。"
+      ],
+      "upstreamVersion": "0.9.19",
+      "cnRevision": 1
+    },
+    {
       "version": "0.9.15",
       "changes": [
         "改善 BM3 状态读取和排气阀控制失败提示。"
@@ -1185,6 +1303,15 @@
     }
   ],
   "live_data": [
+    {
+      "version": "1.2.6",
+      "changes": [
+        "改善渲染服务重连后的点击恢复，降低桌面小组件后台开销。",
+        "行程时间继续按北京时间（UTC+8）显示。"
+      ],
+      "upstreamVersion": "1.2.5",
+      "cnRevision": 1
+    },
     {
       "version": "1.0.23",
       "changes": [
@@ -1229,6 +1356,16 @@
     }
   ],
   "redline": [
+    {
+      "version": "2.1.6",
+      "changes": [
+        "HUD 配置可跟随 M Setup 发动机模式和驾驶模式切换。",
+        "改善渲染服务重连后的点击恢复，降低桌面小组件后台开销。",
+        "时间显示支持读取车机时区设置。"
+      ],
+      "upstreamVersion": "2.1.5",
+      "cnRevision": 1
+    },
     {
       "version": "2.0.55",
       "changes": [
@@ -1292,6 +1429,15 @@
   ],
   "service": [
     {
+      "version": "1.7.5",
+      "changes": [
+        "改善渲染服务重连后的点击恢复，降低桌面小组件后台开销。",
+        "时间显示支持读取车机时区设置。"
+      ],
+      "upstreamVersion": "1.7.4",
+      "cnRevision": 1
+    },
+    {
       "version": "1.6.8",
       "changes": [
         "仅在页面显示时读取保养状态，减少后台占用。"
@@ -1342,6 +1488,16 @@
     }
   ],
   "warmup": [
+    {
+      "version": "1.12.7",
+      "changes": [
+        "修复全屏页面的上一行程按钮。",
+        "改善渲染服务重连后的点击恢复，降低桌面小组件后台开销。",
+        "时间显示支持读取车机时区设置。"
+      ],
+      "upstreamVersion": "1.12.6",
+      "cnRevision": 1
+    },
     {
       "version": "1.9.5",
       "changes": [
@@ -1394,6 +1550,15 @@
   ],
   "zf8hp": [
     {
+      "version": "1.5.17",
+      "changes": [
+        "改善渲染服务重连后的点击恢复，降低桌面小组件后台开销。",
+        "时间显示支持读取车机时区设置。"
+      ],
+      "upstreamVersion": "1.5.16",
+      "cnRevision": 1
+    },
+    {
       "version": "1.5.13",
       "changes": [
         "优化应用图标与后台资源释放。"
@@ -1436,6 +1601,15 @@
     }
   ],
   "cluster_themes": [
+    {
+      "version": "0.19.13",
+      "changes": [
+        "新增功率单位设置，可独立选择马力或千瓦。",
+        "保留中文短名称、主题地图和原厂仪表风格。"
+      ],
+      "upstreamVersion": "0.19.11",
+      "cnRevision": 1
+    },
     {
       "version": "0.19.12",
       "changes": [

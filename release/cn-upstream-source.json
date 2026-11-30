@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "repository": "robertnisipeanu/idrive-apps",
+  "commit": "0eda11cd0fbb3dd9c8bd2612645690600640ca19",
+  "scope": "Reviewed published component updates with CN compatibility adaptations",
+  "components": {
+    "cluster-render": {
+      "version": "0.8.19",
+      "upstreamVersion": "0.8.18",
+      "cnRevision": 1
+    },
+    "waze-on-cluster": {
+      "version": "0.14.24",
+      "upstreamVersion": "0.14.23",
+      "cnRevision": 1
+    },
+    "robertn_waze_cluster": {
+      "version": "0.6.26",
+      "upstreamVersion": "0.6.20",
+      "cnRevision": 1
+    },
+    "ambient_config": {
+      "version": "2.8.6",
+      "upstreamVersion": "2.8.5",
+      "cnRevision": 1
+    },
+    "brake_test": {
+      "version": "1.5.30",
+      "upstreamVersion": "1.5.29",
+      "cnRevision": 1
+    },
+    "car_vitals": {
+      "version": "2.28.4",
+      "upstreamVersion": "2.28.3",
+      "cnRevision": 1
+    },
+    "doom": {
+      "version": "1.7.31",
+      "upstreamVersion": "1.7.30",
+      "cnRevision": 1
+    },
+    "draggy": {
+      "version": "2.7.9",
+      "upstreamVersion": "2.7.8",
+      "cnRevision": 1
+    },
+    "dtc_scanner": {
+      "version": "2.15.5",
+      "upstreamVersion": "2.15.4",
+      "cnRevision": 1
+    },
+    "dyno": {
+      "version": "1.6.12",
+      "upstreamVersion": "1.6.11",
+      "cnRevision": 1
+    },
+    "edrive": {
+      "version": "2.11.13",
+      "upstreamVersion": "2.11.12",
+      "cnRevision": 1
+    },
+    "gforce": {
+      "version": "1.7.5",
+      "upstreamVersion": "1.7.4",
+      "cnRevision": 1
+    },
+    "live_adjustments": {
+      "version": "0.9.20",
+      "upstreamVersion": "0.9.19",
+      "cnRevision": 1
+    },
+    "live_data": {
+      "version": "1.2.6",
+      "upstreamVersion": "1.2.5",
+      "cnRevision": 1
+    },
+    "redline": {
+      "version": "2.1.6",
+      "upstreamVersion": "2.1.5",
+      "cnRevision": 1
+    },
+    "service": {
+      "version": "1.7.5",
+      "upstreamVersion": "1.7.4",
+      "cnRevision": 1
+    },
+    "warmup": {
+      "version": "1.12.7",
+      "upstreamVersion": "1.12.6",
+      "cnRevision": 1
+    },
+    "zf8hp": {
+      "version": "1.5.17",
+      "upstreamVersion": "1.5.16",
+      "cnRevision": 1
+    },
+    "cluster_themes": {
+      "version": "0.19.13",
+      "upstreamVersion": "0.19.11",
+      "cnRevision": 1
+    }
+  },
+  "selectiveSources": {
+    "cauliflower": "c7497ca4e0118411899c45cdf2eea3b4dc84c99b",
+    "themes": "bfecc14c23053159a461fe39f8977fa9686d66bf",
+    "store_formal_core": "7df8767b2828e6c22d620f79324c65ba5187ecd4"
+  },
+  "preserved": [
+    "CN fullscreen and map placement",
+    "OEM alert yielding",
+    "CN fonts and input compatibility",
+    "Live Data UTC+8 trip formatting",
+    "Cluster Metrics navigation cards"
+  ]
+}
