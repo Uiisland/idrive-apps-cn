@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.12.10",
+    "upstreamVersion": "1.12.9",
+    "cnRevision": 1,
+    "changes": [
+      "优化行程页面的上一条、下一条和标记操作。",
+      "优化页面按钮、标签布局与点击反馈。"
+    ]
+  },
+  {
     "version": "1.12.7",
     "upstreamVersion": "1.12.6",
     "cnRevision": 1,

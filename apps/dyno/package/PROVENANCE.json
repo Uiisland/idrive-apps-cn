@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/cauliflowermossgrape/idrive7-apps",
-  "commit": "c7497ca4e0118411899c45cdf2eea3b4dc84c99b",
+  "commit": "f253c77021472dac2082c7e468a55bcf81913675",
   "language": "zh-CN",
   "sdk": "Excluded; donor-linked by mgu-deploy",
   "adaptations": [
@@ -9,12 +9,12 @@
     "Numeric three-part CN versions"
   ],
   "component": "dyno",
-  "upstreamVersion": "1.6.11",
-  "releaseVersion": "1.6.12",
+  "upstreamVersion": "1.6.13",
+  "releaseVersion": "1.6.14",
   "cnRevision": 1,
   "adaptedSourceFilesSha256": {
-    "apps/dyno/app.json": "fe0b4b3b0e2fcaeaa77604c0d44d1cb7660bde3ab424679ff31a7a3c914f3b7a",
+    "apps/dyno/app.json": "a3c9aad1647006084de4904db4d55e531c6a8c3d03ec1dbb00f7d60a878896c2",
     "apps/dyno/icon.png": "3aeb7ea329fdc018ac154dcf411c5af81179dbd7aba15ba26a45aead4c48e66f",
-    "apps/dyno/main.js": "c46ba26230d371b5db73ef133f3b32263adb477228220de8c16ac73c49e48f1f"
+    "apps/dyno/main.js": "60ed968803ad24d77112e0fa8cfd1b24d896b7ab60edd2d9fd797d427c18221b"
   }
 }

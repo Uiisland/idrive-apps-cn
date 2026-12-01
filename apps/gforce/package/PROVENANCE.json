@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/cauliflowermossgrape/idrive7-apps",
-  "commit": "c7497ca4e0118411899c45cdf2eea3b4dc84c99b",
+  "commit": "f253c77021472dac2082c7e468a55bcf81913675",
   "language": "zh-CN",
   "sdk": "Excluded; donor-linked by mgu-deploy",
   "adaptations": [
@@ -9,14 +9,14 @@
     "Numeric three-part CN versions"
   ],
   "component": "gforce",
-  "upstreamVersion": "1.7.4",
-  "releaseVersion": "1.7.5",
+  "upstreamVersion": "1.7.6",
+  "releaseVersion": "1.7.7",
   "cnRevision": 1,
   "adaptedSourceFilesSha256": {
-    "apps/gforce/app.json": "65ee652422ba76774c73a4adcc85ef43fb4a33a87e9d9dbcca83ee127739052f",
-    "apps/gforce/bbview.js": "33b21ee1cb7f487e4a16d223c8b87b8123db1b8c333da4210285e6483d26342b",
+    "apps/gforce/app.json": "017df6a2606899d84140fc6c577967ab2f6f333e4072e72a408bfc57bf41c5f6",
+    "apps/gforce/bbview.js": "6dd9e10fca9650fa8f4acd52c913cb2cf94a1b5cdf8fbb270bae7b906d8f84e6",
     "apps/gforce/icon.png": "314f59418d5c9aaaa3abfb93e5e5d037b3ce8cf01b9caa57db5074575b7871c1",
-    "apps/gforce/main.js": "ef162b49ebf410cacfb335184dab37f4f15ac2d6d9d649439dbb031ef7842f7b",
+    "apps/gforce/main.js": "6f695a97f0985053ce7dc0c111e3a793068363b97c7711d301277047c2c2c63f",
     "apps/gforce/recorder.js": "d52a8c0b4a9766a8a8536419266891538a10f9438012ec83a1967006d5accf81"
   }
 }

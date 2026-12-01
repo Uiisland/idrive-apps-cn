@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/cauliflowermossgrape/idrive7-apps",
-  "commit": "c7497ca4e0118411899c45cdf2eea3b4dc84c99b",
+  "commit": "f253c77021472dac2082c7e468a55bcf81913675",
   "language": "zh-CN",
   "sdk": "Excluded; donor-linked by mgu-deploy",
   "adaptations": [
@@ -9,14 +9,14 @@
     "Numeric three-part CN versions"
   ],
   "component": "draggy",
-  "upstreamVersion": "2.7.8",
-  "releaseVersion": "2.7.9",
+  "upstreamVersion": "2.7.9",
+  "releaseVersion": "2.7.10",
   "cnRevision": 1,
   "adaptedSourceFilesSha256": {
-    "apps/draggy/app.json": "383cc69030180341aa6d3b7fb4456e7bea473935461a0f62729d7c89ee54b383",
+    "apps/draggy/app.json": "b8312b2c474d64425f65e13a4b38578aa0b9a3e5999277723fa0c54bb4793c5a",
     "apps/draggy/demo.js": "bdecde9b2d2d4af9cf1411d99520640bbfcefe0cd7b30a83c8468d8b6a6aa42a",
     "apps/draggy/icon.png": "d02bcf36a0a77c538d31f2ecad0ad25fe028da50df33b641bbfda31cb2a4b104",
-    "apps/draggy/main.js": "66af00444de1f8140ced27a6363acedd5dae32bf151ffb72118422123ef430e7",
+    "apps/draggy/main.js": "8d7a8db9c57a5e4e312375678bcfc2ccc2cf5145e2def66d80711acc9e172d6a",
     "apps/draggy/roll_timer.js": "1967c79bb6b256821ba4c829338a2e03ee71448ed48e755ca5cdfb9290c0c347",
     "apps/draggy/shifts.js": "ef09366e241da77f0ece573a3805e7a1b80cfa3744f0b3aa5aa06b80fc201568",
     "apps/draggy/slope.js": "2d9d8d4884656ecaeab38ecf9ee856bad93bd706761bcb99ce84ce534604ca54",

@@ -1,5 +1,14 @@
 [
   {
+    "version": "2.15.7",
+    "upstreamVersion": "2.15.6",
+    "cnRevision": 1,
+    "changes": [
+      "点击故障条目即可打开详情，简化页面按钮。",
+      "优化页面按钮、标签布局与点击反馈。"
+    ]
+  },
+  {
     "version": "2.15.5",
     "upstreamVersion": "2.15.4",
     "cnRevision": 1,

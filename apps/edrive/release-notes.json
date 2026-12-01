@@ -1,5 +1,15 @@
 [
   {
+    "version": "2.11.16",
+    "upstreamVersion": "2.11.15",
+    "cnRevision": 1,
+    "changes": [
+      "改善电池功率读取超时后的恢复，减少无效诊断等待。",
+      "优化温和天气下的空调耗电估算。",
+      "优化页面按钮、标签布局与点击反馈。"
+    ]
+  },
+  {
     "version": "2.11.13",
     "upstreamVersion": "2.11.12",
     "cnRevision": 1,

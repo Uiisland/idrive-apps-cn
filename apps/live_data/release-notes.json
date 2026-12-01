@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.2.9",
+    "upstreamVersion": "1.2.8",
+    "cnRevision": 1,
+    "changes": [
+      "行程统计支持在应用关闭后继续记录，隐藏时减少无关信号订阅。",
+      "能量页面归入发动机页签，保留北京时间显示。"
+    ]
+  },
+  {
     "version": "1.2.6",
     "upstreamVersion": "1.2.5",
     "cnRevision": 1,

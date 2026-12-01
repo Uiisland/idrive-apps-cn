@@ -1,7 +1,7 @@
 {
  "id": "ambient_config",
  "title": "\u6c1b\u56f4\u706f\u8bbe\u7f6e",
- "version": "2.8.6",
+ "version": "2.8.8",
  "screens": [
   {
    "name": "MAIN",
@@ -112,6 +112,18 @@
   {
    "key": "doorCar",
    "label": "\u5f00\u95e8\u65f6\u4fdd\u7559\u539f\u8f66\u8b66\u793a\u706f\uff08G20\uff0fG26\uff09",
+   "type": "bool",
+   "default": false
+  },
+  {
+   "key": "footwellDoor",
+   "label": "\u5f00\u95e8\u65f6\u811a\u90e8\u706f\u4f7f\u7528\u539f\u5382\u767d\u5149",
+   "type": "bool",
+   "default": true
+  },
+  {
+   "key": "footwellCar",
+   "label": "\u811a\u90e8\u706f\u59cb\u7ec8\u7531\u539f\u8f66\u63a7\u5236\uff08\u4fdd\u7559\u539f\u5382\u767d\u8272\u7167\u660e\uff09",
    "type": "bool",
    "default": false
   },

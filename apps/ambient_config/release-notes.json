@@ -1,5 +1,15 @@
 [
   {
+    "version": "2.8.8",
+    "upstreamVersion": "2.8.7",
+    "cnRevision": 1,
+    "changes": [
+      "开门时可保留原厂脚部白光，新增脚部灯原车控制选项。",
+      "灯光编排新增多种效果预设。",
+      "优化页面按钮、标签布局与点击反馈。"
+    ]
+  },
+  {
     "version": "2.8.6",
     "upstreamVersion": "2.8.5",
     "cnRevision": 1,

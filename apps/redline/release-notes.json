@@ -1,5 +1,14 @@
 [
   {
+    "version": "2.1.9",
+    "upstreamVersion": "2.1.8",
+    "cnRevision": 1,
+    "changes": [
+      "优化页面按钮、标签布局与点击反馈。",
+      "降低未开启演示模式时的后台资源占用。"
+    ]
+  },
+  {
     "version": "2.1.6",
     "upstreamVersion": "2.1.5",
     "cnRevision": 1,

@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/cauliflowermossgrape/idrive7-apps",
-  "commit": "c7497ca4e0118411899c45cdf2eea3b4dc84c99b",
+  "commit": "f253c77021472dac2082c7e468a55bcf81913675",
   "language": "zh-CN",
   "sdk": "Excluded; donor-linked by mgu-deploy",
   "adaptations": [
@@ -9,23 +9,23 @@
     "Numeric three-part CN versions"
   ],
   "component": "service",
-  "upstreamVersion": "1.7.4",
-  "releaseVersion": "1.7.5",
+  "upstreamVersion": "1.7.5",
+  "releaseVersion": "1.7.6",
   "cnRevision": 1,
   "adaptedSourceFilesSha256": {
-    "apps/service/app.json": "c37fee62f4c3d17cef9cc54dcef1b92f3983aeebcfb7e74a707f6828b6684470",
+    "apps/service/app.json": "efc98e242b60dc8e700a26842dad010d22adaa47a38e2c2f28d1682348b1c603",
     "apps/service/battery_log.js": "efe771621f7913878fac76fb5bb5690e9d64e58f7ad901065af5cc2e8fe2452c",
     "apps/service/battery_read.js": "ae9af826de0883c60ad148262723a2afa596db2d45bddd2aab3ca0dcbbf494fe",
-    "apps/service/battery_view.js": "03b266e46df118a16b7b7f3f81465f02c9faedd1f99f4db35ecbdcce8d12af74",
+    "apps/service/battery_view.js": "4b47d4d0b3a1d14c56db7ad31e58d42962650b1e3580afecbb478343ee1152f7",
     "apps/service/extras.js": "b6135b8a088793bee8c6738ea78c2de9d3627d73a852775c975a0e35a4edd524",
     "apps/service/garage.js": "ad47e4fb5770c16a76237341921519c233c519004395431593f545028b17a4a7",
-    "apps/service/garage_view.js": "4c6870852a8cf7614069bce2b813511012f3743e6d728a4e99024d45dfe9316d",
+    "apps/service/garage_view.js": "149db6b7dc66e49bfb5da4a60124921b559031c93a3a5efb6b97d6de1f7d6d8a",
     "apps/service/icon.png": "44dd4cf41e45412669d17cab15ce9e7878c5b1bf16ab6c5e1deb594660192936",
-    "apps/service/main.js": "1afd4176f5fb84392a866fc29ebadbe5af91aa5c7d8eada21c5a0fc2180eccd0",
-    "apps/service/more.js": "5c04349d7b5add720fc0510075c9163c6a4761e220df8b5d3c77029ff6288ef3",
+    "apps/service/main.js": "2873399af1c88c3688dc70e72306ee034f1aa217404aaf0e51b5550b9c602530",
+    "apps/service/more.js": "6b46a54d99c76038e1a57cb82ffbbba9edf29f25d33b7e24c608b95ac53492fc",
     "apps/service/own_items.js": "7a567032c881abe62254d1ac250773825e9a1abd06e8b814d6be71c37c6ce0ff",
-    "apps/service/own_view.js": "09b6d5bab45f3286f1f3365bd1b52bf94d4197c1e88de98fac7a7f8dd8bdd018",
+    "apps/service/own_view.js": "a9bdf7700774b39937b0ff452d3323547cbb339d5916f05921c9c2a12ce350d9",
     "apps/service/own_wear.js": "b9f3449ed51ca4b50d006de3dbaafd678ece053b82f57c9a96e04e237ee58ff8",
-    "apps/service/own_wheels.js": "fd0f0b900447a5ea0923fe497a0e1adb7e659390571113566a95acc73bda0c81"
+    "apps/service/own_wheels.js": "5b1c54cdb070e5e7a3309d0a6136879503b27bd6ca6af890c7eedca6c5f95ce2"
   }
 }

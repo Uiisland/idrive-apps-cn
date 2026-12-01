@@ -2492,5 +2492,18 @@
   "Stealth: headlight restore not confirmed": "驻车熄灯：前灯恢复未获确认",
   "1 min": "1 分钟",
   "5 min": "5 分钟",
-  "10 min": "10 分钟"
+  "10 min": "10 分钟",
+  "Footwell lights white with a door open (the car's own entry light)": "开门时脚部灯使用原厂白光",
+  "Footwell lights always the car's (keeps the white reading light)": "脚部灯始终由原车控制（保留原厂白色照明）",
+  "Wig-Wag": "左右交替",
+  "Dual Flash": "双闪节奏",
+  "Chase": "依次点亮",
+  "Knight Rider": "来回扫描",
+  "Front-Rear Wave": "前后交替",
+  "All Flash": "全部闪烁",
+  "Alternating": "交错闪烁",
+  "Heartbeat": "心跳",
+  "Sparkle": "随机闪烁",
+  "Effect": "效果",
+  "Light Show": "灯光秀"
 }

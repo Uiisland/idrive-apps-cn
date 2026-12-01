@@ -181,6 +181,50 @@
     },
     "14": {
      "type": "checkBox",
+     "name": "SET_FOOTWELLDOOR",
+     "properties": {
+      "Visible": {
+       "value": 1,
+       "type": "UInt"
+      },
+      "Focusable": {
+       "value": 2,
+       "type": "UInt"
+      }
+     },
+     "rows": [
+      {
+       "Text": {
+        "value": "SID_AMBIENT_CONFIG_SET_FOOTWELLDOOR",
+        "type": "StringId"
+       }
+      }
+     ]
+    },
+    "15": {
+     "type": "checkBox",
+     "name": "SET_FOOTWELLCAR",
+     "properties": {
+      "Visible": {
+       "value": 1,
+       "type": "UInt"
+      },
+      "Focusable": {
+       "value": 2,
+       "type": "UInt"
+      }
+     },
+     "rows": [
+      {
+       "Text": {
+        "value": "SID_AMBIENT_CONFIG_SET_FOOTWELLCAR",
+        "type": "StringId"
+       }
+      }
+     ]
+    },
+    "16": {
+     "type": "checkBox",
      "name": "SET_BLINKBOTH",
      "properties": {
       "Visible": {
@@ -201,7 +245,7 @@
       }
      ]
     },
-    "15": {
+    "17": {
      "type": "checkBox",
      "name": "SET_STROBE",
      "properties": {
@@ -223,7 +267,7 @@
       }
      ]
     },
-    "16": {
+    "18": {
      "type": "checkBox",
      "name": "SET_STEALTH",
      "properties": {
@@ -245,7 +289,7 @@
       }
      ]
     },
-    "17": {
+    "19": {
      "type": "checkBox",
      "name": "SET_STROBELEVERDRIVING",
      "properties": {
@@ -267,7 +311,7 @@
       }
      ]
     },
-    "18": {
+    "20": {
      "type": "dropDownMenu",
      "name": "SET_DRIVE",
      "rows": [
@@ -295,7 +339,7 @@
       }
      }
     },
-    "19": {
+    "21": {
      "type": "button",
      "name": "CN_CREDITS",
      "properties": {
@@ -321,7 +365,7 @@
       }
      ]
     },
-    "20": {
+    "22": {
      "type": "button",
      "name": "REPO_CREDITS",
      "properties": {
@@ -347,7 +391,7 @@
       }
      ]
     },
-    "21": {
+    "23": {
      "type": "title",
      "name": "SETTINGS_TITLE",
      "rows": [
