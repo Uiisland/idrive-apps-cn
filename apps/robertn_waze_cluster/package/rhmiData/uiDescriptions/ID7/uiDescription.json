@@ -571,6 +571,32 @@
             }
           ]
         },
+        "67": {
+          "type": "checkBox",
+          "name": "wocCpCard",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Hide instrument navigation card",
+                "type": "Text"
+              },
+              "eParam_RowSelected": {
+                "value": false,
+                "type": "Bool"
+              }
+            }
+          ]
+        },
         "29": {
           "type": "label",
           "name": "wocWifi",

@@ -1059,6 +1059,28 @@ class WazeClusterControl extends EventEmitter {
         }
     }
 
+    clusterCardText() {
+        const card = this.patchStatus && this.patchStatus.clusterCard;
+        return t('Hide instrument navigation card') + afterRestart(card && card.pending);
+    }
+
+    clusterCardHidden() {
+        const card = this.patchStatus && this.patchStatus.clusterCard;
+        return !!(card && card.hidden);
+    }
+
+    canToggleClusterCard() {
+        const status = this.patchStatus;
+        return !!(this.connectedPatch() && status && !status.busy &&
+            status.clusterCard && status.clusterCard.supported && !status.clusterCard.pending);
+    }
+
+    toggleClusterCard() {
+        if (this.canToggleClusterCard()) {
+            this.patch.send({cmd:'cp-card',value:this.clusterCardHidden() ? 'shown' : 'hidden'});
+        }
+    }
+
     toggleCard() {
         if (this.canToggleCard()) {
             this._cardAsked = this.aa().diskCard === 'hidden' ? 'shown' : 'hidden';

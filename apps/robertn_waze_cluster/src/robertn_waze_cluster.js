@@ -98,6 +98,7 @@ const AA_ZOOM_NAME = 'wocAaZoom';
 const AA_ZOOM_OUT_NAME = 'wocAaZoomOut';
 const AA_ZOOM_IN_NAME = 'wocAaZoomIn';
 const AA_CARD_NAME = 'wocAaCard';
+const CP_CARD_NAME = 'wocCpCard';
 const GUIDE_NAME = 'wocGuide';
 const GAUGE_NAME = 'wocGaugeMode';
 const HEAD_GENERAL_NAME = 'wocHeadGeneral';
@@ -229,7 +230,7 @@ class WazeClusterApp extends OnlineApp {
             return Promise.reject(new Error(`uiDescription has no ${STATE_NAME} or ${LOGS_STATE}`));
         }
         const names = [STATUS_NAME, MAP_NAME, RESTART_STATUS_NAME, ENABLE_NAME, DISABLE_NAME, WIFI_NAME, WIFI_HINT_NAME, AA_STATUS_NAME,
-            AA_ENABLE_NAME, AA_DISABLE_NAME, AA_ZOOM_NAME, AA_ZOOM_OUT_NAME, AA_ZOOM_IN_NAME, AA_CARD_NAME, RESTART_NAME, GUIDE_NAME,
+            AA_ENABLE_NAME, AA_DISABLE_NAME, AA_ZOOM_NAME, AA_ZOOM_OUT_NAME, AA_ZOOM_IN_NAME, AA_CARD_NAME, CP_CARD_NAME, RESTART_NAME, GUIDE_NAME,
             HEAD_GENERAL_NAME, HEAD_HUD_NAME, SHOW_ON_NAME, PROFILE_NAME, PROFILE_STATUS_NAME, GAUGE_NAME, HUD_NAME, HUD_KEEP_NAME, HUD_SIZE_NAME, HUD_POS_NAME]
             .concat(Object.values(HUD_MOVE_NAMES), [HUD_CENTRE_NAME, CAPTURE_NAME, CAPTURE_STATUS,
                 LOGS_NAME, LOGS_SAVE, LOGS_STATUS, LOGS_QR, LOGS_URL], LOGS_ROW_NAMES);
@@ -250,6 +251,11 @@ class WazeClusterApp extends OnlineApp {
             this._control.toggleCard();
         });
         this._bind(RESTART_NAME, () => this._control.requestRestart());
+        this._bind(CP_CARD_NAME, () => {
+            delete this._written[`selected:${CP_CARD_NAME}`];
+            this._control.toggleClusterCard();
+            this._render();
+        });
         this._bind(GAUGE_NAME, () => {
             delete this._written[`selected:${GAUGE_NAME}`];
             this._control.toggleGaugeMode();
@@ -579,6 +585,9 @@ class WazeClusterApp extends OnlineApp {
         this._write(AA_ZOOM_NAME, c.zoomText());
         this._write(AA_CARD_NAME, c.cardText());
         this._setSelected(AA_CARD_NAME, c.cardHidden());
+        this._write(CP_CARD_NAME, c.clusterCardText());
+        this._setSelected(CP_CARD_NAME, c.clusterCardHidden());
+        this._setEnabled(CP_CARD_NAME, c.canToggleClusterCard());
         this._write(CAPTURE_NAME, c.captureButtonText());
         this._write(CAPTURE_STATUS, c.captureText());
         [[ENABLE_NAME, c.canEnable()], [DISABLE_NAME, c.canDisable()],

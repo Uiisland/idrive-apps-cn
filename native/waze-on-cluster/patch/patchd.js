@@ -1187,6 +1187,12 @@ function status(extra, aaExtra, opts) {
         var cpBusy = busy === 'carplay';
         var msg = { ev: 'status', state: cpBusy ? 'busy' : st.state, panel: st.panel, mode: st.mode, res: st.res, safe: st.safe, mapurl: st.mapurl,
                     removable: !!(st.restorable || st.removable), busy: busy || (rebooting ? 'restart' : null), restart: restartMsg() };
+        var cardPlan = inmem.readRecord('carplay');
+        msg.clusterCard = {
+            supported: !!(cardPlan && cardPlan.enabled === true && (st.mapurl === 'eta' || st.mapurl === 'map-only')),
+            hidden: !!(cardPlan && Array.isArray(cardPlan.args) && cardPlan.args.indexOf('--map-only') >= 0),
+            pending: st.pending === 'apply'
+        };
         if (!cpBusy && st.reason) msg.reason = st.reason;
         if (!cpBusy && st.carplay) msg.carplay = st.carplay;
         if (!cpBusy && st.pending) msg.pending = st.pending;
