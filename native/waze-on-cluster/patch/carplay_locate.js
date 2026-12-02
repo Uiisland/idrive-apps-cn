@@ -749,6 +749,8 @@ var SHOWUI_URL = ALT_URL + '?showETA=yes';
 var SHOWUI_TEXT = 'mCinemoCarPlay->ShowUI(';
 var SHOWUI_FORM = Buffer.from(SHOWUI_TEXT + '\0' + SHOWUI_URL + '\0', 'latin1');
 var SHOWUI_LEN = SHOWUI_FORM.length, SHOWUI_AT = SHOWUI_TEXT.length + 1, SHOWUI_CALL = 11;
+var SHOWUI_MAP_FORM = Buffer.alloc(SHOWUI_LEN);
+Buffer.from(SHOWUI_TEXT + '\0' + MAP_URL + '\0', 'latin1').copy(SHOWUI_MAP_FORM);
 /* The check's log text as built: the expression the call was written as. */
 var SHOWUI_EXPR = /^mCinemoCarPlay->ShowUI\( ::(?:\w+::)*CarPlayConstantsRepository::alternateDisplayUrl\(\)\.c_str\(\), /;
 var MOV_RSI_RAX = [0x48, 0x8b, 0x30], LEA_RSI = Buffer.from([0x48, 0x8d, 0x35]);
@@ -873,7 +875,8 @@ function locateShowUi(im, str, refs, inits, rela) {
     if (!im.starts.length) return { ok: false, reason: 'ShowUI URL: no function table' };
     if (str.showUi.err) return { ok: false, reason: 'ShowUI URL: ' + str.showUi.err.replace(/^self-start: ShowUI string/, 'ShowUI log text') };
     var buf = im.buf, s = str.showUi.off;
-    var strIs = buf.slice(s, s + SHOWUI_LEN).equals(SHOWUI_FORM) ? 'patched'
+    var mapOnly = buf.slice(s, s + SHOWUI_LEN).equals(SHOWUI_MAP_FORM);
+    var strIs = mapOnly || buf.slice(s, s + SHOWUI_LEN).equals(SHOWUI_FORM) ? 'patched'
         : buf[s + SHOWUI_AT - 1] === 0 || buf[s + SHOWUI_LEN - 1] === 0 ? 'mixed'
         : SHOWUI_EXPR.test(stringAt(buf, s)) ? 'stock' : null;
     if (!strIs) return { ok: false, reason: 'ShowUI URL: ShowUI not called with the alternate display URL' };
@@ -921,7 +924,9 @@ function locateShowUi(im, str, refs, inits, rela) {
     if (rela.some(function (a) { return a >= sVa && a < sVa + SHOWUI_LEN; })) return { ok: false, reason: 'ShowUI URL: a data pointer into the log text' };
     return {
         ok: true, str: s, len: SHOWUI_LEN, call: at, callLen: SHOWUI_CALL, url: url, getter: getter.off, requestStream: rs.off,
-        strIs: strIs, callIs: win.is, strBytes: SHOWUI_FORM.toString('hex'), callBytes: win.patched.toString('hex'), callStock: win.stock.toString('hex'),
+        strIs: strIs, callIs: win.is, mapOnly: mapOnly,
+        strBytes: SHOWUI_FORM.toString('hex'), mapBytes: SHOWUI_MAP_FORM.toString('hex'),
+        callBytes: win.patched.toString('hex'), callStock: win.stock.toString('hex'),
     };
 }
 

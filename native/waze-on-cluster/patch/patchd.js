@@ -789,9 +789,10 @@ function editState(text, known) {
      * without the ShowUI URL edit), 'no-eta' (either in a form CarPlay's
      * Patch button replaces or completes), 'off', or null where the
      * build lacks both or the status says neither. */
-    var m5 = /^mapurl:\s+(ORIGINAL|PATCHED WITH ETA|PATCHED) /m.exec(text), m6 = /^showui:\s+(ORIGINAL|PATCHED) /m.exec(text);
+    var m5 = /^mapurl:\s+(ORIGINAL|PATCHED WITH ETA|PATCHED) /m.exec(text), m6 = /^showui:\s+(ORIGINAL|PATCHED MAP ONLY|PATCHED) /m.exec(text);
     var e5 = m5 ? m5[1] : null, e6 = m6 ? m6[1] : null;
-    var mapurl = e5 === 'PATCHED WITH ETA' || (e5 === 'PATCHED' && e6 === 'ORIGINAL') || (e5 === 'ORIGINAL' && e6 === 'PATCHED') ? 'no-eta'
+    var mapurl = e6 === 'PATCHED MAP ONLY' ? 'map-only'
+        : e5 === 'PATCHED WITH ETA' || (e5 === 'PATCHED' && e6 === 'ORIGINAL') || (e5 === 'ORIGINAL' && e6 === 'PATCHED') ? 'no-eta'
         : e6 === 'PATCHED' ? 'eta' : e5 === 'PATCHED' ? 'map' : e5 === 'ORIGINAL' || e6 === 'ORIGINAL' ? 'off' : null;
     var state, mode = null, reason = null;
     var res = resMatch ? resMatch[1] : null;
@@ -2567,6 +2568,16 @@ function handle(line, sock) {
         status(null, null, { fresh: true });
         return;
     }
+    if (msg.cmd === 'cp-card-state') {
+        readState(function (st) {
+            var rec = inmem.readRecord('carplay');
+            reply(sock, { ev: 'cp-card-state', supported: !!(rec && rec.enabled === true &&
+                (st.mapurl === 'eta' || st.mapurl === 'map-only')),
+                hidden: !!(rec && Array.isArray(rec.args) && rec.args.indexOf('--map-only') >= 0),
+                pending: st.pending === 'apply', busy: !!busy });
+        });
+        return;
+    }
     if (msg.cmd === 'logs') { logsReply(sock); return; }
     if (quitting && msg.cmd === 'capture-start') return;
     if (msg.cmd === 'capture-start' || msg.cmd === 'capture-stop' || msg.cmd === 'capture-status') {
@@ -2630,11 +2641,31 @@ function handle(line, sock) {
         return;
     }
 
-    var hu = (msg.cmd === 'apply' || msg.cmd === 'aa-apply') && headUnit.refused();
+    var hu = (msg.cmd === 'apply' || msg.cmd === 'aa-apply' || msg.cmd === 'cp-card') && headUnit.refused();
     if (hu) { log(msg.cmd + ' refused: ' + hu); refuse(hu); return; }
     if (/^(aa-)?(apply|revert)$/.test(msg.cmd) && headUnit.variant() === 'HIGHF') highfMark(/^aa-/.test(msg.cmd) ? AA : CP, 'user');
 
-    if (msg.cmd === 'apply' || msg.cmd === 'revert') {
+    if (msg.cmd === 'cp-card') {
+        var rec = inmem.readRecord('carplay');
+        if (msg.value !== 'shown' && msg.value !== 'hidden') { refuse('invalid cluster card setting'); return; }
+        if (!rec || rec.enabled !== true || !Array.isArray(rec.args)) { refuse('CarPlay map patch is not enabled'); return; }
+        operate('carplay', 'applying', function (cb) {
+            readState(function (st) {
+                if (st.mapurl !== 'eta' && st.mapurl !== 'map-only') {
+                    refuse('CarPlay cluster card switching is unsupported on this build');
+                    cb(new Error('CarPlay cluster card switching is unsupported on this build')); return;
+                }
+                var args = rec.args.filter(function (arg) { return arg !== '--map-only'; });
+                if (msg.value === 'hidden') args.push('--map-only');
+                inmemApply(CP, args, true, function (e, r, a, conflict, why) {
+                    var error = e || (conflict || why ? new Error(conflict || why) : null);
+                    reply(sock, { ev: 'cp-card-reply', ok: !error && !r, reason: (error || r) && (error || r).message,
+                        hidden: msg.value === 'hidden', pending: a === 'deferred' });
+                    cb(error, r, a);
+                }, undefined, st);
+            });
+        });
+    } else if (msg.cmd === 'apply' || msg.cmd === 'revert') {
         var panel = msg.panel;
         var mode = (msg.mode === 'avb' || msg.mode === 'udp') ? msg.mode : 'fifo';   /* capture mode; default fifo */
         operate('carplay', msg.cmd === 'apply' ? 'applying' : 'reverting',

@@ -237,7 +237,7 @@ function showUiState(m) {
     if (!m.ok) return { state: 'absent', reason: m.reason, na: !!m.na };
     var sites = [[m.str, m.strBytes], [m.call, m.callBytes]];
     if (m.strIs !== m.callIs || m.strIs === 'mixed') return { state: 'unknown', reason: 'ShowUI URL: partly patched', sites: sites };
-    return { state: m.strIs === 'stock' ? 'original' : 'patched', sites: sites };
+    return { state: m.strIs === 'stock' ? 'original' : 'patched', sites: sites, mapOnly: m.mapOnly };
 }
 
 /* The URL edits' states (`c` classified): ours when any holds our bytes. */
@@ -359,6 +359,7 @@ function describe(name, s) {
         : 'PATCHED (the phone streams the cluster map from connect: ' + MAP_URL + ')';
     if (name === 'showui') return s.state === 'absent' ? 'NOT APPLIED (' + s.reason + ')'
         : s.state === 'original' ? 'ORIGINAL (ShowUI asks the phone for ' + locator.ALT_URL + ')'
+        : s.mapOnly ? 'PATCHED MAP ONLY (ShowUI asks the phone for ' + MAP_URL + ')'
         : 'PATCHED (ShowUI asks the phone for ' + SHOWUI_URL + ', with the arrival-time card)';
     if (name === 'selfstart') return s.state === 'original' ? 'ORIGINAL (waits for NavController; stream never starts)' : 'SELF-START (CarPlay starts the cluster stream itself)';
     return s.state === 'original' ? 'ORIGINAL (IC_HIGH advertises ' + s.res.w + 'x' + s.res.h + ')' : 'PATCHED (IC_HIGH advertises ' + geomText(s.res) + ')';
@@ -582,7 +583,7 @@ function restorePlan(target, cur, c) {
  * the edited image does not read as exactly the requested state, at the
  * same sites, changed only in the edit regions; null when it does) }. The
  * in-memory plan (plan) comes from here. */
-function edited(buf, c, orig, panel, sinkUrl, wantRes) {
+function edited(buf, c, orig, panel, sinkUrl, wantRes, mapOnly) {
     var slotLen = locator.SINK_STOCK.length;
     var loc = c.loc, out = Buffer.from(buf), changed = [];
     function put(what, off, bytes) {
@@ -620,7 +621,10 @@ function edited(buf, c, orig, panel, sinkUrl, wantRes) {
     /* The URL edits, in every mode, where the build has them. */
     var writes = { mapurl: c.mapurl.state !== 'absent', showui: c.showui.state !== 'absent', res: wantRes };
     if (writes.mapurl) c.mapurl.sites.forEach(function (s) { put('map URL -> ' + MAP_URL, s[0], Buffer.from(s[1], 'hex')); });
-    if (writes.showui) c.showui.sites.forEach(function (s) { put('ShowUI URL -> ' + SHOWUI_URL, s[0], Buffer.from(s[1], 'hex')); });
+    if (writes.showui) c.showui.sites.forEach(function (s, i) {
+        put('ShowUI URL -> ' + (mapOnly ? MAP_URL : SHOWUI_URL), s[0],
+            Buffer.from(mapOnly && i === 0 ? loc.showui.mapBytes : s[1], 'hex'));
+    });
 
 
     /* The edited image must read as exactly the requested state, at the same
@@ -632,6 +636,7 @@ function edited(buf, c, orig, panel, sinkUrl, wantRes) {
         : cc.res.state !== (wantRes ? 'patched' : 'original') ? 'resolution'
         : cc.mapurl.state !== (writes.mapurl ? 'patched' : 'absent') ? 'map URL'
         : cc.showui.state !== (writes.showui ? 'patched' : 'absent') ? 'ShowUI URL'
+        : writes.showui && cc.showui.mapOnly !== !!mapOnly ? 'ShowUI mode'
         : !onlyRegionsDiffer(buf, out, regions(c)) ? 'bytes outside the edit regions' : null;
     return { out: out, changed: changed, writes: writes, wrong: wrong };
 }
@@ -709,7 +714,8 @@ function cmdVerify(target) {
         ', self-start ' + (c.selfstart.state === 'patched' ? 'on' : 'off') +
         ', res ' + (c.res.state === 'patched' ? c.res.res.w + 'x' + c.res.res.h : 'stock') +
         ', map URL ' + (c.mapurl.state === 'patched' ? 'on' : c.mapurl.state === 'eta' ? 'on with ETA' : c.mapurl.state === 'original' ? 'off' : 'n/a') +
-        ', ShowUI URL ' + (c.showui.state === 'patched' ? 'with ETA' : c.showui.state === 'original' ? 'stock' : 'n/a') + '\n');
+        ', ShowUI URL ' + (c.showui.mapOnly ? 'map only' :
+            c.showui.state === 'patched' ? 'with ETA' : c.showui.state === 'original' ? 'stock' : 'n/a') + '\n');
 }
 
 function fsyncFile(path) {
@@ -837,7 +843,7 @@ function overlay(buf, text) {
  * one JSON line: build, version, sha256, size, edits, coding ('ok',
  * 'unreadable'), variant (the coding read, null when unreadable), writes,
  * planSha256. */
-function cmdPlan(target, panel, capture, sink, res, safe, codingFile, outFile) {
+function cmdPlan(target, panel, capture, sink, res, safe, codingFile, outFile, mapOnly) {
     var hu = headUnit.refused();
     if (hu) die('refusing: ' + hu);
     if (!outFile) die('plan needs --out <file>');
@@ -851,7 +857,8 @@ function cmdPlan(target, panel, capture, sink, res, safe, codingFile, outFile) {
     if (bad.length) die('refusing: ' + bad.join('; '));
     var why = notPristine(c);
     if (why) die('in memory needs the pristine build on disk: ' + why);
-    var e = edited(buf, c, buf, panel, sinkUrl, wantRes);
+    if (mapOnly && !c.loc.showui.ok) die('refusing: this CarPlay build manages ShowUI itself');
+    var e = edited(buf, c, buf, panel, sinkUrl, wantRes, mapOnly);
     if (e.wrong) die('refusing: the edited image does not verify (' + e.wrong + ')');
     var p = planText(buf, e.out, c);
     if (p.err) die('refusing: ' + p.err);
@@ -905,6 +912,7 @@ function parseArgs(argv) {
     for (var i = 0; i < argv.length; i++) {
         var t = argv[i];
         if (t === '--yes') a.yes = true;
+        else if (t === '--map-only') a.mapOnly = true;
         else if (t === '--force') a.force = true;
         else if (t === '--drop-backup') a.dropBackup = true;
         else if (t === '--unproven') a.unproven = true;
@@ -936,7 +944,7 @@ function main() {
     else if (cmd === 'probe') cmdProbe(a.target || a._[1] || '/usr/bin/carplay');
     else if (cmd === 'revert') cmdRevert(target, a.yes, a.force, a.dropBackup);
     else if (cmd === 'verify') cmdVerify(target);
-    else if (cmd === 'plan') cmdPlan(target, a.panel, a.capture, a.sink, a.res, a.safe, coding, a.out);
+    else if (cmd === 'plan') cmdPlan(target, a.panel, a.capture, a.sink, a.res, a.safe, coding, a.out, a.mapOnly);
     else if (cmd === 'overlay') { cmdOverlay(target, a.plan); line('end', 'complete'); }
     else { process.stderr.write('usage: carplay_patch.js status|probe|revert|verify|plan|overlay [--target <file>] [--coding <shm>] [--panel high|mid] [--capture <fifo> | --sink <url>] [--res WxH|stock] [--safe WxH+X+Y|full] [--unproven] [--yes] [--force] [--drop-backup]\n'); process.exit(2); }
 }
