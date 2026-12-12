@@ -3,6 +3,13 @@
 ## Unreleased
 
 ## 0.16.6
+CarPlay and Android Auto ask the phone to send the cluster map at most 30
+frames a second, the most the cluster shows, instead of up to 60, to save
+Wi-Fi the phone's audio goes over. Like any change of the patch, it takes
+effect when CarPlay or Android Auto next starts. A build where it does not
+apply gets the rest of the patch without it.
+
+## 0.16.1
 
 - 支持 1632×720 高清地图，优化中央地图比例。
 - 顶部提示启用 Cards Pro，全屏转向卡靠右、行程条居下。
