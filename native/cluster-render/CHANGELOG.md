@@ -6,6 +6,11 @@
 Maps on cluster can send just the changed parts of a moving map, share
 repeated colours and details within a frame, and restore the sharp picture
 in stages when bandwidth is tight.
+`/run/cluster-render/counters.txt` holds what the layers have uploaded since
+the start, so Maps on cluster's Save logs can show the upload of each
+second.
+
+## 0.9.4
 
 ## 0.9.6
 
