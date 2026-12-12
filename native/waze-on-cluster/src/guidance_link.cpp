@@ -21,6 +21,7 @@
 #include "cluster_nav_view.h"
 #include "log.h"
 #include "route_box.h"
+#include "speed_card.h"
 
 namespace woc {
 
@@ -45,6 +46,9 @@ const struct {
 };
 const vsomeip::event_t kGuidanceState = 0x8002, kGuidingProvider = 0x8015, kDestination = 0x8005;
 const vsomeip::service_t kKombi = 0xB51B;   /* KombiIF */
+const vsomeip::service_t kVehicle = 0xB519;
+const vsomeip::instance_t kVehicleInstance = 1;
+const vsomeip::method_t kSpeedGetter = 8;   /* Vehicle2.statusCarSpeed2 */
 const vsomeip::instance_t kKombiInstance = 0x0001;
 const vsomeip::major_version_t kKombiMajor = 1;
 const vsomeip::event_t kShowTimeDate = 0x801E;   /* statusShowTimeDate: the car's clock (arrival.h) */
@@ -216,6 +220,29 @@ bool GuidanceLink::start(std::string *err)
                 log_warn("guidance: the car's clock: subscription refused (%u): no arrival time", (unsigned)code);
         },
         true);
+    runtime_ = rt;
+    app_->register_availability_handler(kVehicle, kVehicleInstance,
+        [this](vsomeip::service_t, vsomeip::instance_t, bool up) {
+            std::lock_guard<std::mutex> lock(mutex_);
+            vehicle_up_ = up;
+            speed_session_ = 0;
+            speed_ = -1;
+            wake();
+        }, 1, vsomeip::ANY_MINOR);
+    app_->register_message_handler(kVehicle, kVehicleInstance, kSpeedGetter,
+        [this](const std::shared_ptr<vsomeip::message> &msg) {
+            std::lock_guard<std::mutex> lock(mutex_);
+            if (!msg || !speed_session_ || msg->get_session() != speed_session_)
+                return;
+            speed_session_ = 0;
+            const auto pl = msg->get_payload();
+            speed_received_ = steady_ms();
+            speed_ = pl && msg->get_return_code() == vsomeip::return_code_e::E_OK &&
+                     msg->get_message_type() == vsomeip::message_type_e::MT_RESPONSE &&
+                     speed_received_ - speed_sent_ <= 300 ? speed_card::kmh(pl->get_data(), pl->get_length()) : -1;
+            wake();
+        });
+    app_->request_service(kVehicle, kVehicleInstance, 1, vsomeip::ANY_MINOR);
     app_->request_service(kService, kInstance, kMajor, vsomeip::ANY_MINOR);
     app_->request_service(kGuidance, kInstance, kGuidanceMajor, vsomeip::ANY_MINOR);
     app_->request_service(kKombi, kKombiInstance, kKombiMajor, vsomeip::ANY_MINOR);
@@ -224,6 +251,28 @@ bool GuidanceLink::start(std::string *err)
     log_info("guidance: vsomeip application %s, waiting for the navigation's route box (0x%04x.0x%04x)", kAppName,
              (unsigned)kService, (unsigned)kInstance);
     return true;
+}
+
+int GuidanceLink::speed_kmh(bool visible)
+{
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (!visible || !vehicle_up_) {
+        speed_session_ = 0;
+        speed_ = -1;
+        return -1;
+    }
+    const int64_t now = steady_ms();
+    if (now - speed_sent_ >= (speed_session_ ? 300 : 100)) {
+        auto request = runtime_->create_request(true);
+        request->set_service(kVehicle);
+        request->set_instance(kVehicleInstance);
+        request->set_method(kSpeedGetter);
+        request->set_interface_version(1);
+        speed_sent_ = now;
+        app_->send(request);
+        speed_session_ = request->get_session();
+    }
+    return now - speed_received_ < 500 ? speed_ : -1;
 }
 
 void GuidanceLink::stop()
@@ -252,6 +301,7 @@ void GuidanceLink::stop()
             app_->release_event(kGuidance, kInstance, f.event);
         }
     }
+    app_->release_service(kVehicle, kVehicleInstance);
     app_->release_service(kService, kInstance);
     app_->release_service(kGuidance, kInstance);
     app_->release_service(kKombi, kKombiInstance);

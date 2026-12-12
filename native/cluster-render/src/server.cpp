@@ -1209,6 +1209,12 @@ void Server::op_layer(Client &c, const cr::Json &j, int64_t now_ms)
         vp.fresh_ms = (int)k[9].cur;
         id = comp_->add_video(c.id, target, lp, vp, now_ms, &err);
     } else if (kind == "image") {
+        double speed = 0;
+        if (!num(j, "gauge_speed", 0, 1, &speed, &err)) {
+            error(c, "layer", ref, err);
+            return;
+        }
+        lp.gauge_speed = speed == 1;
         double iw = lp.rect.w, ih = lp.rect.h, fps = 30;
         if (!num(j, "iw", 1, 1920, &iw, &err) || !num(j, "ih", 1, 720, &ih, &err) ||
             !num(j, "fps", 0, 60, &fps, &err)) {
@@ -1329,7 +1335,7 @@ void Server::on_json(Client &c, const std::string &body, int64_t now_ms)
                                  {"backend", cr::json_quote(backend_)},
                                  {"targets", cr::json_quote(targets)},
                                  {"features", cr::json_quote(backend_ == "id7" || backend_ == "host" || backend_ == "fake"
-                                                                ? "video_gauge_mask_v1" : "")},
+                                                                ? "video_gauge_mask_v1,gauge_speed_v1" : "")},
                                  {"repeat", "1"},
                                  {"always_packed", "1"},
                                  {"host_edge", "1"},

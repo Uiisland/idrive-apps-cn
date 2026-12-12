@@ -10,6 +10,7 @@
 
 #include "log.h"
 #include "map_geometry.h"
+#include "speed_card.h"
 
 namespace woc {
 
@@ -36,6 +37,23 @@ bool target_size(const std::string &targets, const std::string &name, uint32_t *
 const char *const kOddSize = "its size is not a multiple of 4";
 const char *const kNotTaken = "the cluster renderer does not take it";
 
+/* Hyperionism/idrive7-cockpit-plus acdd9e69, patchNativeMapZoom (GPL-3.0). */
+uint32_t read_cockpit_native_zoom_pct()
+{
+    static const char *const kPaths[] = {"/dev/shm/cockpit-native-zoom", "/tmp/cockpit-native-zoom"};
+    for (size_t i = 0; i < 2; i++) {
+        FILE *fp = std::fopen(kPaths[i], "r");
+        if (!fp)
+            continue;
+        unsigned val = 0;
+        const int ok = std::fscanf(fp, "%u", &val);
+        std::fclose(fp);
+        if (ok == 1 && val >= 100 && val <= 150)
+            return (uint32_t)val;
+    }
+    return 140;
+}
+
 }  // namespace
 
 MapFeed::MapFeed(const FeedConfig &cfg)
@@ -43,6 +61,7 @@ MapFeed::MapFeed(const FeedConfig &cfg)
 {
     client_.on_ready = [this] {
         connected_ = true;
+        set_speed(-1);
         /* The layer is made again on this connection, so only a refusal on it
          * counts, and no status request is outstanding on it. */
         refused_.clear();
@@ -55,11 +74,12 @@ MapFeed::MapFeed(const FeedConfig &cfg)
         if (cfg_.target == "panel_gauges" && !gauge_supported() && layer_) {
             client_.drop(layer_);
             layer_ = 0;
+            sync_card();
         }
         /* the target's size in this hello other than the one the layer was
          * made for (cluster-render's HUD found to be the F Series one) */
         uint32_t tw = 0, th = 0;
-        const bool resized = layer_ && target_size(client_.targets, cfg_.target, &tw, &th) &&
+        const bool resized = layer_ && target_size(client_.targets, physical_target(), &tw, &th) &&
                              (tw != made_w_ || th != made_h_);
         if (resized)
             log_info("render: %s is %ux%u now (was %ux%u): the map's layer made again for it", cfg_.target.c_str(),
@@ -104,12 +124,12 @@ MapFeed::MapFeed(const FeedConfig &cfg)
         budget_reason_ = reason;
     };
     client_.on_error = [this](const std::string &op, uint32_t ref, const std::string &reason) {
-        if (card_layer_ && ref == card_layer_) {
-            /* the map stays as it is without its card */
-            log_warn("render: turn card: %s refused: %s", op.c_str(), reason.c_str());
-            client_.drop(card_layer_);
-            card_layer_ = 0;
-            card_refused_ = true;
+        for (Card *card : {&turn_, &eta_, &speed_}) {
+            if (!ref || ref != card->layer) continue;
+            log_warn("render: navigation card: %s refused: %s", op.c_str(), reason.c_str());
+            client_.drop(card->layer);
+            card->layer = 0;
+            card->refused = true;
             return;
         }
         log_error("render: %s refused: %s", op.c_str(), reason.c_str());
@@ -220,6 +240,33 @@ void MapFeed::make_layer()
         shape_.level_bits = cfg_.scaled_level_bits;
         shape_.radius = cfg_.hud_round_corners ? (sh / 12 > 6 ? sh / 12 : 6) : 0;
         shape_.black = cfg_.hud_black_background;
+    /* COCKPIT_NATIVE_MAP_ZOOM */
+    } else if (cfg_.target == "map" && !cfg_.rect.set() && cfg_.video.w > sw && cfg_.video.h > sh && sw >= 64 && sh >= 32) {
+        native_zoom_pct_ = read_cockpit_native_zoom_pct();
+        const uint32_t raw_cw = (uint32_t)(((uint64_t)cfg_.video.w * 100u + native_zoom_pct_ / 2u) / native_zoom_pct_);
+        const uint32_t cw = std::min(cfg_.video.w, std::max(sw, raw_cw & ~3u));
+        const uint32_t ch = std::min(cfg_.video.h, std::max(sh, (uint32_t)(((uint64_t)cw * sh + sw / 2u) / sw) & ~1u));
+        const uint32_t cx = ((cfg_.video.w - cw) / 2u) & ~1u;
+        const uint32_t cy = ((cfg_.video.h - ch) / 2u) & ~1u;
+        q.x += (q.w - sw) / 2;
+        q.y += (q.h - sh) / 2;
+        q.w = sw;
+        q.h = sh;
+        vo.w = sw;
+        vo.h = sh;
+        scaling_ = true;
+        shape_ = ScaleShape();
+        shape_.w = cfg_.video.w;
+        shape_.h = cfg_.video.h;
+        shape_.dw = sw;
+        shape_.dh = sh;
+        shape_.crop_x = cx;
+        shape_.crop_y = cy;
+        shape_.crop_w = cw;
+        shape_.crop_h = ch;
+        shape_.level_bits = cfg_.video.level_bits;
+        if (cfg_.vpp_scale)
+            part_ = OutputPart{cx, cy, cw, ch, sw, sh};
     }
     /* a VPP-made picture is of no use to a layer of another part, or none */
     if (held_part_.set() && held_part_ != part_) {
@@ -268,19 +315,29 @@ void MapFeed::make_layer()
 
 void MapFeed::set_card(const std::vector<uint8_t> *rgba, unsigned w, unsigned h, int x, int y)
 {
-    card_refused_ = false;
+    update_card(turn_, rgba, w, h, x, y);
+}
+
+void MapFeed::set_eta(const std::vector<uint8_t> *rgba, unsigned w, unsigned h)
+{
+    update_card(eta_, rgba, w, h, 0, 628);
+}
+
+void MapFeed::update_card(Card &card, const std::vector<uint8_t> *rgba, unsigned w, unsigned h, int x, int y)
+{
+    card.refused = false;
     if (!rgba || !w || !h || rgba->size() != (size_t)w * h * 4) {
-        card_px_.clear();
-        card_w_ = card_h_ = 0;
-        sync_card();
+        card.pixels.clear();
+        card.w = card.h = 0;
+        sync_layer(card);
         return;
     }
-    const bool same_shape = w == card_w_ && h == card_h_ && card_px_.size() == rgba->size();
-    if (card_layer_ && same_shape) {
+    const bool same_shape = w == card.w && h == card.h && card.pixels.size() == rgba->size();
+    if (card.layer && same_shape) {
         /* the rows and columns that differ, as one rectangle */
         unsigned x0 = w, y0 = h, x1 = 0, y1 = 0;
         for (unsigned yy = 0; yy < h; yy++) {
-            const uint8_t *a = &card_px_[(size_t)yy * w * 4], *b = &(*rgba)[(size_t)yy * w * 4];
+            const uint8_t *a = &card.pixels[(size_t)yy * w * 4], *b = &(*rgba)[(size_t)yy * w * 4];
             if (!std::memcmp(a, b, (size_t)w * 4))
                 continue;
             unsigned l = 0, r = w - 1;
@@ -298,33 +355,53 @@ void MapFeed::set_card(const std::vector<uint8_t> *rgba, unsigned w, unsigned h,
             std::vector<uint8_t> part((size_t)fr.w * fr.h * 4);
             for (unsigned yy = 0; yy < fr.h; yy++)
                 std::memcpy(&part[(size_t)yy * fr.w * 4], &(*rgba)[((size_t)(y0 + yy) * w + x0) * 4], (size_t)fr.w * 4);
-            client_.pixels(card_layer_, {fr}, part.data(), part.size());
+            client_.pixels(card.layer, {fr}, part.data(), part.size());
         }
-    } else if (card_layer_) {
-        client_.drop(card_layer_);
-        card_layer_ = 0;
+    } else if (card.layer) {
+        client_.drop(card.layer);
+        card.layer = 0;
     }
-    card_px_ = *rgba;
-    card_w_ = w;
-    card_h_ = h;
-    card_x_ = x;
-    card_y_ = y;
-    sync_card();
+    card.pixels = *rgba;
+    card.w = w;
+    card.h = h;
+    card.x = x;
+    card.y = y;
+    sync_layer(card);
+}
+
+void MapFeed::set_speed(int kmh)
+{
+    if (cfg_.target != "panel_gauges" || !client_.connected() ||
+        ("," + client_.features + ",").find(",gauge_speed_v1,") == std::string::npos)
+        kmh = -1;
+    if (speed_kmh_ == kmh)
+        return;
+    speed_kmh_ = kmh;
+    const auto pixels = speed_card::render(kmh);
+    update_card(speed_, &pixels, speed_card::width, speed_card::height, speed_card::x, speed_card::y);
 }
 
 void MapFeed::sync_card()
 {
-    /* only over a map shown at its picture's size on a cluster target of
-     * the feed's own (the card's place is in the picture's pixels), and
-     * only while that map is shown and its video live: not before its
-     * first frame, stalled or refused. Otherwise no layer at all. */
+    sync_layer(turn_);
+    sync_layer(eta_);
+    sync_layer(speed_);
+}
+
+void MapFeed::sync_layer(Card &card)
+{
+    const bool eta = &card == &eta_;
+    const bool speed = &card == &speed_;
+    const bool panel = cfg_.target == "panel_gauges" && lo_.w == 1920 && lo_.h == 720;
+    const bool central = (lo_.w == crk::kMapAreaWidth && lo_.h == crk::kMapAreaHeight) ||
+                         (lo_.w == cfg_.video.w && lo_.h == cfg_.video.h);
     const bool live = lo_.visible && layer_state_ != "stalled" && layer_state_ != "error" && layer_state_ != "hidden";
-    const bool want = !card_px_.empty() && !card_refused_ && layer_ && live && !hosted() && !scaling_ &&
-                      cfg_.target != "hud" && lo_.w == cfg_.video.w && lo_.h == cfg_.video.h;
-    if (!want || (card_layer_ && card_lo_.target != lo_.target)) {
-        if (card_layer_)
-            client_.drop(card_layer_);
-        card_layer_ = 0;
+    const bool want = !card.pixels.empty() && !card.refused && layer_ && live && !hosted() &&
+                      cfg_.target != "hud" && (panel || (!speed && !eta && central));
+    if (!want || (card.layer && card.options.target != lo_.target)) {
+        if (card.layer)
+            client_.drop(card.layer);
+        card.layer = 0;
         if (!want)
             return;
     }
@@ -339,28 +416,30 @@ void MapFeed::sync_card()
     lo.contend = false;
     lo.guide_hold = true;
     lo.yield = true;
-    lo.x = lo_.x + card_x_;
-    lo.y = lo_.y + card_y_;
-    lo.w = card_w_;
-    lo.h = card_h_;
-    if (!card_layer_) {
+    lo.w = card.w;
+    lo.h = card.h;
+    lo.x = lo_.x + (panel && !speed ? (int(lo_.w) - int(lo.w)) / 2 : card.x);
+    lo.y = lo_.y + (panel && !eta && !speed ? 18 : card.y);
+    if (!card.layer) {
         cr::ImageOptions io;
-        io.w = card_w_;
-        io.h = card_h_;
-        io.fps = 5;
-        card_layer_ = client_.image(lo, io);
-        if (!card_layer_) {
-            card_refused_ = true;
+        io.w = card.w;
+        io.h = card.h;
+        io.fps = speed ? 10 : 5;
+        io.gauge_speed = speed;
+        card.layer = client_.image(lo, io);
+        if (!card.layer) {
+            card.refused = true;
             return;
         }
-        client_.pixels(card_layer_, {}, card_px_.data(), card_px_.size());
-        card_lo_ = lo;
-        log_info("render: turn card on %s, %ux%u at %d,%d", lo.target.c_str(), lo.w, lo.h, lo.x, lo.y);
+        client_.pixels(card.layer, {}, card.pixels.data(), card.pixels.size());
+        card.options = lo;
+        log_info("render: %s card on %s, %ux%u at %d,%d", speed ? "speed" : eta ? "ETA" : "turn",
+                 lo.target.c_str(), lo.w, lo.h, lo.x, lo.y);
         return;
     }
-    if (lo.x != card_lo_.x || lo.y != card_lo_.y) {
-        card_lo_ = lo;
-        client_.set(card_layer_, lo);
+    if (lo.x != card.options.x || lo.y != card.options.y) {
+        card.options = lo;
+        client_.set(card.layer, lo);
     }
 }
 
@@ -393,6 +472,7 @@ void MapFeed::remake_layer()
         client_.drop(layer_);
         layer_ = 0;
     }
+    sync_card();
     if (client_.connected())
         make_layer();
 }
@@ -487,6 +567,7 @@ bool MapFeed::set_target(const std::string &name)
     }
     layer_ = 0;
     cfg_.target = t;
+    sync_card();
     auto host = client_.hosts.find(t);
     host_ = host == client_.hosts.end() ? cr::Host() : host->second;
     part_ = OutputPart();   /* the next layer's, if any */
@@ -527,6 +608,15 @@ void MapFeed::poll(int64_t now_ms, short revents)
     follow_seen(now_ms);
     follow_await(now_ms);
     keep_layer(now_ms);
+    if (cfg_.target == "map" && !hosted() && scaling_ && layer_ && client_.connected() &&
+        now_ms - last_zoom_check_ms_ >= 500) {
+        last_zoom_check_ms_ = now_ms;
+        const uint32_t zpct = read_cockpit_native_zoom_pct();
+        if (zpct != native_zoom_pct_) {
+            log_info("render: native map zoom %u%% -> %u%%", native_zoom_pct_, zpct);
+            remake_layer();
+        }
+    }
     send_pending(now_ms);
     if (connected_ && !client_.connected()) {
         connected_ = false;

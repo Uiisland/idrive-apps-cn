@@ -51,6 +51,7 @@ struct Shown {
 /* What a client sets on a layer, at any time. */
 struct LayerParams {
     Klass klass = Klass::Content;
+    bool gauge_speed = false;
     int z = 0;
     bool visible = true, exclusive = false, prewarm = false, contend = false;
     bool preload = false;     /* its target's scene kept fetched, not mapped, while nothing shows it (slots.h) */

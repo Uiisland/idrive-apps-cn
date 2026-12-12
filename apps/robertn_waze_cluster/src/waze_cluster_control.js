@@ -933,8 +933,9 @@ class WazeClusterControl extends EventEmitter {
      * panel or size, a safe area other than the daemon's default (which it reports as
      * none), or the URLs the phone is asked for in a form an earlier release wrote. */
     _outdated(ps) {
+        const fullview = ps.res === '1632x720' && (!ps.safe || ps.safe === '560x500+536+110');
         return !!((ps.mode && ps.mode !== 'avb') || (ps.panel && ps.panel !== 'high') ||
-            (ps.res && ps.res !== SIZE) || ps.safe || ps.mapurl === 'outdated');
+            (!fullview && ((ps.res && ps.res !== SIZE) || ps.safe)) || ps.mapurl === 'outdated');
     }
 
     /* ---- the turn card over the map ---- */

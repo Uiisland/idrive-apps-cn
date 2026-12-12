@@ -146,6 +146,7 @@ public:
     bool fades() const override { return true; }
 
     const VideoParams &video() const { return p_; }
+    bool set_gauge_speed(bool visible);
 
     /* Another client's layer asks for this one's bandwidth (PROTOCOL.md
      * "Bandwidth for a layer"): updates at most cap a second while cap is
@@ -236,6 +237,7 @@ protected:
     int64_t clock_wait_ms(int64_t now_ms) const { return clock_.ms_until_due(now_ms); }
 
     VideoParams p_;
+    bool gauge_speed_ = false;
     int atlas_effect_, block_effect_;
     int atlas_buf_ = 0;
     int block_buf_[2] = {0, 0};

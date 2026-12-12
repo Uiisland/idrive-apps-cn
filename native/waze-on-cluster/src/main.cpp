@@ -38,6 +38,8 @@
 
 #include "alt_screen.h"
 #include "card_choice.h"
+#include <chrono>
+#include <fstream>
 #include "config.h"
 #include "control.h"
 #include "guide_setting.h"
@@ -87,7 +89,7 @@ void on_signal(int) { g_stop = 1; }
 
 /* turn_card_blocked: why the turn card gets no manoeuvres
  * (cluster_nav_view.h), "" when nothing keeps them away. */
-std::string status_line(const FeedStatus &s, const char *turn_card, const char *turn_card_blocked)
+std::string status_line(const FeedStatus &s, const char *turn_card, const char *turn_card_blocked, bool cards_pro)
 {
     return "{\"ev\":\"status\",\"state\":" + json_escape(s.state) + ",\"target\":" + json_escape(s.target) +
            ",\"page\":" + json_escape(s.page) + ",\"reason\":" + json_escape(s.reason) +
@@ -102,10 +104,24 @@ std::string status_line(const FeedStatus &s, const char *turn_card, const char *
            ",\"hud_x\":" + std::to_string(s.hud_offset_x) + ",\"hud_y\":" + std::to_string(s.hud_offset_y) +
            ",\"hud_keep_shown\":" + (s.hud_keep_shown ? "1" : "0") +
            ",\"turn_card\":" + json_escape(turn_card) +
+           ",\"cards_pro\":" + (cards_pro ? "true" : "false") +
            /* only while a cluster setting keeps the card's manoeuvres away */
            (*turn_card_blocked ? ",\"turn_card_blocked\":" + json_escape(turn_card_blocked) : std::string()) +
            /* only while hosted: otherwise the line is as it always was */
            (s.hosted ? ",\"hosted\":1" : "") + "}";
+}
+
+unsigned visible_cards(const std::string &target)
+{
+    std::ifstream lease("/run/waze-on-cluster-cards/shown");
+    std::string output;
+    int64_t stamp;
+    unsigned flags;
+    if (!(lease >> output >> stamp >> flags) || output != target || flags > 3)
+        return 0;
+    const auto elapsed = std::chrono::steady_clock::now().time_since_epoch();
+    const int64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(elapsed).count();
+    return stamp <= now && stamp >= now - 1500 ? flags : 0;
 }
 
 class Server : public Control::Handler {
@@ -401,6 +417,7 @@ int serve(Config cfg)
     std::vector<uint8_t> frame;
     StatusLog status_log;
     int64_t last_status_write = -1;
+    int64_t last_cards_check = -100;
     int64_t last_status_report = -1;
     uint32_t errs_logged = 0;
     int64_t errs_logged_ms = -60000;
@@ -422,7 +439,8 @@ int serve(Config cfg)
     std::vector<pollfd> p;
     p.reserve(8);
     for (;;) {
-        if (!guidance_tried && card.mode() != TurnCardSetting::Off) {
+        const bool fullview = feed.cluster() && feed.cluster()->target() == "panel_gauges";
+        if (!guidance_tried && (card.mode() != TurnCardSetting::Off || fullview)) {
             guidance_tried = true;
             guided = guidance.start(&err);
             if (!guided)
@@ -443,7 +461,7 @@ int serve(Config cfg)
          * every 250 ms while active or disconnected, and every 1000 ms while
          * idle and connected. */
         const int64_t wake = feed.wake_in_ms(now_ms());
-        const int base_poll = (!active && feed.connected()) ? 1000 : 250;
+        const int base_poll = fullview && feed.card_has_map() ? 100 : (!active && feed.connected()) ? 1000 : 250;
         int n = poll(p.data(), p.size(), wake >= 0 && wake < base_poll ? (int)wake : base_poll);
         if (n < 0 && errno != EINTR)
             break;
@@ -502,6 +520,19 @@ int serve(Config cfg)
         const VideoProducer::StreamState st = producer.update_live(live, now);
         producer.set_pictures(feed.wants_frames());
         feed.set_stream(live, st.frozen, st.picture);
+        const bool cards_pro = !map_aa && card.mode() == TurnCardSetting::Top && feed.card_has_map() &&
+                               (feed.cluster()->target() == "map" || feed.cluster()->target() == "panel_gauges");
+        if (!cards_pro) {
+            feed.set_visual_cards(0);
+        } else if (now - last_cards_check >= 100) {
+            last_cards_check = now;
+            feed.set_visual_cards(visible_cards(feed.cluster()->physical_target()));
+        }
+        if (guided) {
+            const int speed = guidance.speed_kmh(feed.card_has_map() && feed.cluster()->target() == "panel_gauges");
+            if (feed.cluster())
+                feed.cluster()->set_speed(speed);
+        }
         feed.set_picture_coming(producer.picture_pending());
         const bool renderer_ev = feed.poll(now, p, feed_fds_from);
         if (feed.fps_cap() != fps_cap) {
@@ -538,7 +569,7 @@ int serve(Config cfg)
             status = status_line(fs, card.name(),
                                  turn_card_blocked(guided && !guidance.on_hook() && card.mode() != TurnCardSetting::Off &&
                                                        feed.card_has_map(),
-                                                   guidance.guiding(), guidance.nav_view()));
+                                                   guidance.guiding(), guidance.nav_view()), cards_pro);
             /* The frame rate changes the status every second; the log keeps
              * to its state, reason and target, so the app's last lines are not
              * all status. */

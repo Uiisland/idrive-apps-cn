@@ -2828,6 +2828,29 @@ void Compositor::render_target(int ti, Target &t, int64_t now_ms)
         wrote = wrote || s == Stage::Wrote;
         failed = failed || s == Stage::Failed;
     }
+    /* Cover the stock readout only in a flush carrying this map owner's
+     * speed image. A rejected, hidden or dropped layer leaves the hole open. */
+    for (const auto &item : layers_) {
+        const Entry &map = item.second;
+        if (map.layer->target() != ti || map.layer->layer_kind() != LayerKind::Video)
+            continue;
+        auto *video = static_cast<VideoLayer *>(map.layer.get());
+        if (!video->video().gauge_mask)
+            continue;
+        bool speed = false;
+        for (const auto &candidate : layers_) {
+            const Entry &e = candidate.second;
+            const Layer &l = *e.layer;
+            if (e.owner == map.owner && l.target() == ti && l.params.gauge_speed && e.drawn && !e.held &&
+                l.attached() && l.params.opacity == 1.0f && e.order > map.order &&
+                (l.on_display() || (!failed && std::find(staged.begin(), staged.end(), &l) != staged.end()))) {
+                speed = true;
+                break;
+            }
+        }
+        if (video->set_gauge_speed(speed))
+            t.dirty = true;
+    }
     /* Layers over a scene file: its due edits go in the same flush. */
     const bool edits = t.file && stage_edits(ti, t, now_ms);
     if (!wrote && !failed && !t.dirty && !edits) {

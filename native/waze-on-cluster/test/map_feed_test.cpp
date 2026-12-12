@@ -520,6 +520,39 @@ static void only_what_is_needed()
     ok("another target: repeats alone bring the picture", r.st().state == "showing" && r.st().target == "panel" && drawn);
 }
 
+static void native_zoom()
+{
+    Rig r;
+    FeedConfig fc;
+    fc.socket = r.path;
+    fc.video.w = 1632;
+    fc.video.h = 720;
+    fc.video.level_bits = 0;
+    fc.vpp_scale = true;
+    r.feed.reset(new MapFeed(fc));
+    r.feed->set_stream(true, false, Picture::Shown);
+    r.pump(200);
+    r.part = OutputPart{234, 102, 1164, 514, 1088, 480};
+    ok("native 140%: chroma-aligned centre crop", r.feed->part() == r.part);
+    const auto frame = atlas(19);
+    std::vector<uint8_t> card(kTurnCardW * kTurnCardH * 4, 255);
+    r.feed->set_card(&card, kTurnCardW, kTurnCardH, kTurnCardX, kTurnCardTopY);
+    r.pump(1500, &frame);
+    ok("native zoom: navigation stays visible", r.st().state == "showing" && r.feed->card_drawn());
+    ok("native zoom: full panel uses the entire frame", r.feed->set_target("panel_gauges") && !r.feed->part().set());
+    ok("native zoom: returning to map restores the crop", r.feed->set_target("map") && r.feed->part() == r.part);
+    Rig cpu;
+    fc.vpp_scale = false;
+    fc.socket = cpu.path;
+    cpu.feed.reset(new MapFeed(fc));
+    cpu.feed->set_stream(true, false, Picture::Shown);
+    cpu.feed->set_card(&card, kTurnCardW, kTurnCardH, kTurnCardX, kTurnCardTopY);
+    const std::vector<uint8_t> full(1632 * 720 * 3 / 2, 128);
+    cpu.pump(1500, &full);
+    ok("native zoom: software scaling and turn guidance", cpu.feed->scaled_frames() > 0 &&
+       cpu.st().state == "showing" && cpu.feed->card_drawn());
+}
+
 static void expanded_gauges()
 {
     ok("expanded map: incompatible shader templates fail closed",
@@ -538,7 +571,7 @@ static void expanded_gauges()
        r.st().target == "panel_gauges" && r.st().state == "showing");
     int shaders = 0;
     for (const auto &kv : r.gpu.effects)
-        if (kv.second.find("u_opacity * gauge_alpha(v_panel)") != std::string::npos &&
+        if (kv.second.find("gl_FragColor.a *= gauge_alpha(v_panel, gl_FragColor.rgb)") != std::string::npos &&
             kv.second.find("abs(v_uv - 0.5)") != std::string::npos)
             ++shaders;
     bool masked = false;
@@ -549,6 +582,21 @@ static void expanded_gauges()
                                  uniform->second == std::vector<float>{1.0f});
         }
     ok("expanded map: both video shaders compiled, visible quad enables their alpha mask", shaders == 2 && masked);
+    auto gauge_mode = [&r]() {
+        if (auto *g = r.gpu.graph("panel"))
+            for (const auto &kv : g->shown.quads) {
+                const auto u = kv.second.uniforms.find("u_gauge_mask");
+                if (kv.second.visible && u != kv.second.uniforms.end() && !u->second.empty())
+                    return u->second.front();
+            }
+        return 0.0f;
+    };
+    r.feed->set_speed(0);
+    r.pump(500, &frame);
+    ok("expanded map: live zero speed replaces the OEM cutout", gauge_mode() == 2.0f);
+    r.feed->set_speed(-1);
+    r.pump(500, &frame);
+    ok("expanded map: expired speed restores OEM", gauge_mode() == 1.0f);
     crs::Coverage coverage;
     crs::Shown shown;
     shown.drawn = true;
@@ -558,6 +606,29 @@ static void expanded_gauges()
         const_cast<crs::Layer *>(layer)->occlude(&coverage, shown);
     }
     ok("expanded map: transparent panel never hides underlying content as opaque", coverage.empty());
+    Maneuver turn;
+    turn.kind = Maneuver::Left;
+    turn.arrival = "16:28";
+    turn.remaining = "17 min";
+    std::vector<uint8_t> pixels;
+    render_eta_card(turn, &pixels);
+    r.feed->set_eta(&pixels, kTurnCardW, kTurnCardCompactH);
+    render_turn_card(turn, &pixels);
+    r.feed->set_card(&pixels, kTurnCardW, kTurnCardH, kTurnCardX, kTurnCardTopY);
+    r.pump(500, &frame);
+    bool top = false, bottom = false;
+    for (const crs::Layer *l : r.svc->compositor().layers()) {
+        if (l->target() != 1 || std::string(l->kind()) != "image" || l->params.rect.x != 780)
+            continue;
+        top |= l->params.rect.y == 18;
+        bottom |= l->params.rect.y == 628;
+    }
+    ok("expanded map: centred turn and ETA on a live panel", top && bottom && r.feed->card_drawn());
+    r.feed->set_stream(false, false, Picture::Shown);
+    r.pump(100);
+    ok("expanded map: navigation hides with video", !r.feed->card_drawn() && r.svc->compositor().layers().size() == 1);
+    r.feed->set_stream(true, false, Picture::Shown);
+    r.pump(1000, &frame);
     r.svc.reset();
     r.pump(100);
     r.sc.backend = "id8"; // An unsupported renderer after an upgrade or rollback.
@@ -1843,6 +1914,7 @@ int main()
 {
     signal(SIGPIPE, SIG_IGN);
     setvbuf(stdout, nullptr, _IONBF, 0);
+    native_zoom();
     expanded_gauges();
     hosting();
     layers_hosting();

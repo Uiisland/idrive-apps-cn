@@ -100,6 +100,7 @@ struct ImageOptions {
     unsigned w = 0, h = 0;
     unsigned fps = 30;
     bool bilinear = false;
+    bool gauge_speed = false;
 };
 
 /* How an effect layer or a mesh part is drawn (PROTOCOL.md "Render

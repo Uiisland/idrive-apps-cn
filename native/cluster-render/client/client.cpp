@@ -70,7 +70,8 @@ void Client::connect_now(int64_t now_ms)
     fcntl(fd_, F_SETFD, FD_CLOEXEC);
     fcntl(fd_, F_SETFL, fcntl(fd_, F_GETFL) | O_NONBLOCK);
     for (const auto &kv : layers_)
-        if (kv.second.kind == "video" && kv.second.vo.gauge_mask)
+        if ((kv.second.kind == "video" && kv.second.vo.gauge_mask) ||
+            (kv.second.kind == "image" && kv.second.io.gauge_speed))
             deferred_masked_.insert(kv.first);
     queue(json_object({{"op", json_quote("hello")}, {"app", json_quote(app_)}, {"proto", num(kProtocolVersion)}}));
     replay(false);
@@ -710,6 +711,8 @@ std::string Client::layer_json(uint32_t ref, const Layer &l) const
         kv.push_back({"iw", num(l.io.w)});
         kv.push_back({"ih", num(l.io.h)});
         kv.push_back({"fps", num(l.io.fps)});
+        if (l.io.gauge_speed)
+            kv.push_back({"gauge_speed", "1"});
         kv.push_back({"sampling", json_quote(l.io.bilinear ? "bilinear" : "nearest")});
         turn_fields(&kv, l.lo);
     } else if (l.kind == "mesh") {

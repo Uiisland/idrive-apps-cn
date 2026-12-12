@@ -83,7 +83,7 @@
 #include "guided_card.h"
 #include "turn_card.h"
 
-namespace vsomeip_v3 { class application; class message; }
+namespace vsomeip_v3 { class application; class message; class runtime; }
 
 namespace woc {
 
@@ -114,6 +114,7 @@ public:
     /* On the main loop, each pass: subscribes once due; true and the card's
      * manoeuvre when it changed since the last call. */
     bool take(Maneuver *m);
+    int speed_kmh(bool visible);
     /* The navigation's guidingProvider: 0 none, 1 CarPlay, 2 Android Auto,
      * ...; -1 not known. Any thread. */
     int provider() const { return provider_.load(); }
@@ -142,9 +143,14 @@ private:
 
     int wake_[2] = {-1, -1};
     std::shared_ptr<vsomeip_v3::application> app_;
+    std::shared_ptr<vsomeip_v3::runtime> runtime_;
     std::thread thread_;
 
     std::mutex mutex_;   /* what follows: written by vsomeip's thread */
+    bool vehicle_up_ = false;
+    uint16_t speed_session_ = 0;
+    int64_t speed_sent_ = -1000, speed_received_ = -1000;
+    int speed_ = -1;
     bool up_ = false;    /* the route box's service */
     std::chrono::steady_clock::time_point up_since_;
     bool subscribed_ = false;

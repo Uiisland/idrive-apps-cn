@@ -410,9 +410,21 @@ bool VideoLayer::ensure_block_resources()
     return true;
 }
 
+bool VideoLayer::set_gauge_speed(bool visible)
+{
+    if (!g_ || !p_.gauge_mask || gauge_speed_ == visible)
+        return false;
+    const float mask = visible ? 2.0f : 1.0f;
+    for (int quad : {atlas_quad_, block_quad_})
+        if (quad)
+            g_->uniform(quad, "u_gauge_mask", &mask, 1);
+    gauge_speed_ = visible;
+    return true;
+}
+
 bool VideoLayer::make_atlas_quads(Graph *g)
 {
-    const float size[2] = {(float)p_.w, (float)p_.h}, zero = 0.0f, mask = p_.gauge_mask ? 1.0f : 0.0f;
+    const float size[2] = {(float)p_.w, (float)p_.h}, zero = 0.0f, mask = gauge_speed_ ? 2.0f : 1.0f;
     atlas_quad_ = g->quad(atlas_effect_, drawn_params().rect);
     return atlas_quad_ && g->turn(atlas_quad_, drawn_params().turn()) && g->texture(atlas_quad_, "u_image", atlas_buf_) &&
            g->uniform(atlas_quad_, "u_size", size, 2) && g->uniform(atlas_quad_, "u_opacity", &zero, 1) &&
@@ -422,7 +434,7 @@ bool VideoLayer::make_atlas_quads(Graph *g)
 
 bool VideoLayer::make_block_quads(Graph *g)
 {
-    const float size[2] = {(float)p_.w, (float)p_.h}, zero = 0.0f, mask = p_.gauge_mask ? 1.0f : 0.0f;
+    const float size[2] = {(float)p_.w, (float)p_.h}, zero = 0.0f, mask = gauge_speed_ ? 2.0f : 1.0f;
     block_quad_ = g->quad(block_effect_, drawn_params().rect);
     return block_quad_ && g->turn(block_quad_, drawn_params().turn()) && g->texture(block_quad_, "u_image", block_buf_[0]) &&
            g->uniform(block_quad_, "u_size", size, 2) && g->uniform(block_quad_, "u_opacity", &zero, 1) &&

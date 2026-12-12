@@ -5,19 +5,19 @@
   "scope": "Reviewed published component updates with CN compatibility adaptations",
   "components": {
     "cluster-render": {
-      "version": "0.9.5",
+      "version": "0.9.9",
       "upstreamVersion": "0.9.4",
-      "cnRevision": 1
+      "cnRevision": 2
     },
     "waze-on-cluster": {
-      "version": "0.16.2",
+      "version": "0.16.6",
       "upstreamVersion": "0.16.1",
-      "cnRevision": 1
+      "cnRevision": 2
     },
     "robertn_waze_cluster": {
-      "version": "0.7.2",
+      "version": "0.7.3",
       "upstreamVersion": "0.7.1",
-      "cnRevision": 1
+      "cnRevision": 2
     },
     "ambient_config": {
       "version": "2.8.14",
