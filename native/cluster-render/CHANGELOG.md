@@ -11,6 +11,9 @@ in stages when bandwidth is tight.
 
 - 修复 ID7 全屏地图比例，沿仪表轮廓渐隐。
 - 独立车速图层不可用时保留原车数字车速。
+The renderer reports an invalid upload cap, floor or step at startup so a
+typo cannot silently disable the upload limit. An explicit cap of 0 still
+means no limit.
 
 ## 0.9.5
 
