@@ -3,6 +3,11 @@
 ## Unreleased
 
 ## 0.9.9
+Maps on cluster can send just the changed parts of a moving map, share
+repeated colours and details within a frame, and restore the sharp picture
+in stages when bandwidth is tight.
+
+## 0.9.6
 
 - 修复 ID7 全屏地图比例，沿仪表轮廓渐隐。
 - 独立车速图层不可用时保留原车数字车速。
