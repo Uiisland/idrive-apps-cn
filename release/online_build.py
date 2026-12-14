@@ -15,6 +15,7 @@ import zipfile
 WORKFLOWS = {
     "Wallezy/mgu-store-cn": ".github/workflows/cn-build.yml",
     "Wallezy/idrive-apps-cn": ".github/workflows/test.yml",
+    "Uiisland/idrive-apps-cn": ".github/workflows/test.yml",
 }
 MAX_BYTES = 512 * 1024 * 1024
 
