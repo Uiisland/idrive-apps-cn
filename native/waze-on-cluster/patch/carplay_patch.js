@@ -622,7 +622,7 @@ function restorePlan(target, cur, c) {
  * the edited image does not read as exactly the requested state, at the
  * same sites, changed only in the edit regions; null when it does) }. The
  * in-memory plan (plan) comes from here. */
-function edited(buf, c, orig, panel, sinkUrl, wantRes) {
+function edited(buf, c, orig, panel, sinkUrl, wantRes, phoneCard) {
     var slotLen = locator.SINK_STOCK.length;
     var loc = c.loc, out = Buffer.from(buf), changed = [];
     function put(what, off, bytes) {
@@ -660,7 +660,11 @@ function edited(buf, c, orig, panel, sinkUrl, wantRes) {
     /* The URL and max FPS edits, in every mode, where the build has them. */
     var writes = { mapurl: c.mapurl.state !== 'absent', showui: c.showui.state !== 'absent', fps: c.fps.state !== 'absent', res: wantRes };
     if (writes.mapurl) c.mapurl.sites.forEach(function (s) { put('map URL -> ' + MAP_URL, s[0], Buffer.from(s[1], 'hex')); });
-    if (writes.showui) c.showui.sites.forEach(function (s) { put('ShowUI URL -> ' + SHOWUI_URL, s[0], Buffer.from(s[1], 'hex')); });
+    if (writes.showui) c.showui.sites.forEach(function (s, index) {
+        var url = phoneCard ? SHOWUI_ETA_URL : SHOWUI_URL;
+        var bytes = phoneCard && index === 0 ? loc.showui.strEtaBytes : s[1];
+        put('ShowUI URL -> ' + url, s[0], Buffer.from(bytes, 'hex'));
+    });
     if (writes.fps) c.fps.sites.forEach(function (s) { put('max FPS -> ' + locator.CLUSTER_FPS, s[0], Buffer.from(s[1], 'hex')); });
 
 
@@ -672,7 +676,7 @@ function edited(buf, c, orig, panel, sinkUrl, wantRes) {
         : cc.selfstart.state !== 'patched' ? 'self-start'
         : cc.res.state !== (wantRes ? 'patched' : 'original') ? 'resolution'
         : cc.mapurl.state !== (writes.mapurl ? 'patched' : 'absent') ? 'map URL'
-        : cc.showui.state !== (writes.showui ? 'patched' : 'absent') ? 'ShowUI URL'
+        : cc.showui.state !== (writes.showui ? phoneCard ? 'eta' : 'patched' : 'absent') ? 'ShowUI URL'
         : cc.fps.state !== (writes.fps ? 'patched' : 'absent') ? 'max FPS'
         : !onlyRegionsDiffer(buf, out, regions(c)) ? 'bytes outside the edit regions' : null;
     return { out: out, changed: changed, writes: writes, wrong: wrong };
@@ -881,7 +885,7 @@ function overlay(buf, text) {
  * 'unreadable'), variant (the coding's KI_KOMBI_VARIANT, coding.js NUMBER;
  * null when unreadable), writes,
  * planSha256. */
-function cmdPlan(target, panel, capture, sink, res, safe, kombiDir, outFile) {
+function cmdPlan(target, panel, capture, sink, res, safe, kombiDir, outFile, phoneCard) {
     var hu = headUnit.refused();
     if (hu) die('refusing: ' + hu);
     if (!outFile) die('plan needs --out <file>');
@@ -895,8 +899,9 @@ function cmdPlan(target, panel, capture, sink, res, safe, kombiDir, outFile) {
     var why = notPristine(c);
     if (why) die('in memory needs the pristine build on disk: ' + why);
     /* the default safe area for what the plan asks the phone for */
-    var wantRes = resFor(panel, res, safe, c.showui.state !== 'absent');
-    var e = edited(buf, c, buf, panel, sinkUrl, wantRes);
+    if (phoneCard && c.showui.state === 'absent') die('refusing: this build does not support changing the ShowUI card');
+    var wantRes = resFor(panel, res, safe, !phoneCard && c.showui.state !== 'absent');
+    var e = edited(buf, c, buf, panel, sinkUrl, wantRes, phoneCard);
     if (e.wrong) die('refusing: the edited image does not verify (' + e.wrong + ')');
     var p = planText(buf, e.out, c);
     if (p.err) die('refusing: ' + p.err);
@@ -950,6 +955,8 @@ function parseArgs(argv) {
     for (var i = 0; i < argv.length; i++) {
         var t = argv[i];
         if (t === '--yes') a.yes = true;
+        else if (t === '--phone-card') a.phoneCard = true;
+        else if (t === '--map-only') a.phoneCard = false;  /* saved plans from the CN branch */
         else if (t === '--force') a.force = true;
         else if (t === '--drop-backup') a.dropBackup = true;
         else if (t === '--unproven') a.unproven = true;
@@ -981,7 +988,7 @@ function main() {
     else if (cmd === 'probe') cmdProbe(a.target || a._[1] || '/usr/bin/carplay');
     else if (cmd === 'revert') cmdRevert(target, a.yes, a.force, a.dropBackup);
     else if (cmd === 'verify') cmdVerify(target);
-    else if (cmd === 'plan') cmdPlan(target, a.panel, a.capture, a.sink, a.res, a.safe, a.kombi, a.out);
+    else if (cmd === 'plan') cmdPlan(target, a.panel, a.capture, a.sink, a.res, a.safe, a.kombi, a.out, a.phoneCard);
     else if (cmd === 'overlay') { cmdOverlay(target, a.plan); line('end', 'complete'); }
     else { process.stderr.write('usage: carplay_patch.js status|probe|revert|verify|plan|overlay [--target <file>] [--kombi <dir>] [--panel high|mid] [--capture <fifo> | --sink <url>] [--res WxH|stock] [--safe WxH+X+Y|full] [--unproven] [--yes] [--force] [--drop-backup]\n'); process.exit(2); }
 }

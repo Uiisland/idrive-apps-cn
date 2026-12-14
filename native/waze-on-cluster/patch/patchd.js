@@ -817,7 +817,8 @@ function editState(text, known) {
      * CarPlay's Patch button writes is still patched; the app offers that
      * button. */
     var safe = safeMatch ? safeMatch[1] + '+' + safeMatch[2] + '+' + safeMatch[3] : null;
-    var safeDefault = !!safe && safe === require('./safe_area.js').defaultSafeKey(res, !/^showui:\s+NOT APPLIED/m.test(text));
+    var phoneCard = e6 === 'PATCHED' ? 'hidden' : e6 === 'PATCHED WITH ETA' ? 'shown' : null;
+    var safeDefault = !!safe && safe === require('./safe_area.js').defaultSafeKey(res, phoneCard !== 'shown' && !/^showui:\s+NOT APPLIED/m.test(text));
     var resOk = !variant || variant[1] !== 'HIGH' || !!resMatch;
     if (!known) state = 'unknown';
     else if (variant && selfstart && resOk && (sinkRedirected || sinkOriginal)) {
@@ -835,7 +836,7 @@ function editState(text, known) {
     }
     else if (/variant:\s+ORIGINAL/.test(text) && sinkOriginal) state = 'original';
     else state = 'unknown';
-    return { state: state, mode: mode, reason: reason, res: res, safe: safe, safeDefault: safeDefault, mapurl: mapurl, panel: variant ? variant[1].toLowerCase() : null,
+    return { state: state, mode: mode, reason: reason, res: res, safe: safe, safeDefault: safeDefault, mapurl: mapurl, phoneCard: phoneCard, panel: variant ? variant[1].toLowerCase() : null,
              ours: !!(variant || selfstart || resMatch || sinkRedirected) };
 }
 
@@ -927,7 +928,7 @@ function readState(cb, fresh) {
         var carplay = null, binary = state;
         var pending = readPending(CP);
         if (pending) { state = 'unknown'; mode = null; reason = pending.reason; carplay = 'deferred'; }
-        var st = { state: state, panel: es.panel, mode: mode, res: res, safe: safe, safeDefault: es.safeDefault, mapurl: mapurl, reason: reason, carplay: carplay,
+        var st = { state: state, panel: es.panel, mode: mode, res: res, safe: safe, safeDefault: es.safeDefault, mapurl: mapurl, phoneCard: es.phoneCard, reason: reason, carplay: carplay,
                         pending: pending ? pending.action || 'apply' : null, pendingBy: pending ? pending.by : null,
                         conflict: conflict, coding: coding, binary: binary, known: known, backup: hasBackup, restorable: restorable, recovered: recovered(TARGET),
                         otherBuild: !!other, replaced: replaced,
@@ -1029,7 +1030,7 @@ function inmemOverlay(t, st, cb) {
  * the status shows. */
 function cpOverlayState(text) {
     var es = editState(text, true);
-    return { state: es.state, mode: es.mode, reason: es.reason, show: { panel: es.panel, res: es.res, safe: es.safe, safeDefault: es.safeDefault, mapurl: es.mapurl } };
+    return { state: es.state, mode: es.mode, reason: es.reason, show: { panel: es.panel, res: es.res, safe: es.safe, safeDefault: es.safeDefault, mapurl: es.mapurl, phoneCard: es.phoneCard } };
 }
 
 /* aapd's: every site patched and the geometry of the copy it reads. */
@@ -1213,6 +1214,12 @@ function status(extra, aaExtra, opts) {
         /* safe: null for the default (the protocol, above) */
         var msg = { ev: 'status', state: cpBusy ? 'busy' : st.state, panel: st.panel, mode: st.mode, res: st.res, safe: st.safeDefault ? null : st.safe, mapurl: st.mapurl,
                     removable: !!(st.restorable || st.removable), busy: busy || (rebooting ? 'restart' : null), restart: restartMsg() };
+        var record = inmem.readRecord('carplay');
+        if (record && record.enabled === true && st.phoneCard) {
+            msg.clusterCard = { supported: true, hidden: st.phoneCard === 'hidden', pending: st.pending === 'apply' };
+            if (st.phoneCard === 'shown' && record.args && record.args.indexOf('--phone-card') !== -1)
+                msg.mapurl = 'map';
+        }
         if (!cpBusy && st.reason) msg.reason = st.reason;
         if (!cpBusy && st.carplay) msg.carplay = st.carplay;
         if (!cpBusy && st.pending) msg.pending = st.pending;
@@ -2626,6 +2633,14 @@ function handle(line, sock) {
         status(null, null, { fresh: true });
         return;
     }
+    if (msg.cmd === 'cp-card-state') {
+        readState(function (st) {
+            var record = inmem.readRecord('carplay');
+            reply(sock, { ev: 'cp-card-state', supported: !!(record && record.enabled === true && st.phoneCard),
+                hidden: st.phoneCard === 'hidden', pending: st.pending === 'apply', busy: !!busy });
+        });
+        return;
+    }
     if (msg.cmd === 'logs') { logsReply(sock); return; }
     if (quitting && msg.cmd === 'capture-start') return;
     if (msg.cmd === 'capture-start' || msg.cmd === 'capture-stop' || msg.cmd === 'capture-status') {
@@ -2689,11 +2704,28 @@ function handle(line, sock) {
         return;
     }
 
-    var hu = (msg.cmd === 'apply' || msg.cmd === 'aa-apply') && headUnit.refused();
+    var hu = (msg.cmd === 'apply' || msg.cmd === 'aa-apply' || msg.cmd === 'cp-card') && headUnit.refused();
     if (hu) { log(msg.cmd + ' refused: ' + hu); refuse(hu); return; }
     if (/^(aa-)?(apply|revert)$/.test(msg.cmd) && headUnit.variant() === 'HIGHF') highfMark(/^aa-/.test(msg.cmd) ? AA : CP, 'user');
 
-    if (msg.cmd === 'apply' || msg.cmd === 'revert') {
+    if (msg.cmd === 'cp-card') {
+        if (msg.value !== 'shown' && msg.value !== 'hidden') { refuse('invalid cluster card setting'); return; }
+        operate('carplay', 'applying', function (cb) {
+            readState(function (st) {
+                var record = inmem.readRecord('carplay');
+                if (!record || record.enabled !== true || !Array.isArray(record.args) ||
+                    !st.phoneCard || st.pending || st.conflict) {
+                    cb(new Error('CarPlay cluster card cannot be changed on this build or while an update is pending'));
+                    return;
+                }
+                var args = record.args.filter(function (arg) { return arg !== '--map-only' && arg !== '--phone-card'; });
+                if (msg.value === 'shown') args.push('--phone-card');
+                inmemApply(CP, args, true, function (err, rollback, activation, conflict, why) {
+                    cb(err || (conflict || why ? new Error(conflict || why) : null), rollback, activation);
+                }, undefined, st);
+            }, true);
+        });
+    } else if (msg.cmd === 'apply' || msg.cmd === 'revert') {
         var panel = msg.panel;
         var mode = (msg.mode === 'avb' || msg.mode === 'udp') ? msg.mode : 'fifo';   /* capture mode; default fifo */
         operate('carplay', msg.cmd === 'apply' ? 'applying' : 'reverting',

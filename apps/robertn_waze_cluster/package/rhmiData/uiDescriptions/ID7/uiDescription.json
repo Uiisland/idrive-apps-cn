@@ -637,6 +637,20 @@
             }
           ]
         },
+        "109": {
+          "type": "checkBox",
+          "name": "wocCpCard",
+          "properties": {
+            "Visible": { "value": 0, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "rows": [
+            {
+              "Text": { "value": "Hide phone's turn card", "type": "Text" },
+              "eParam_RowSelected": { "value": true, "type": "Bool" }
+            }
+          ]
+        },
         "29": {
           "type": "label",
           "name": "wocWifi",

@@ -186,6 +186,7 @@ void MapFeed::make_layer()
      * renderer and packed motion need), drawn 1:1 centred where the quad
      * was. On the cluster the KOMBI scales a map_rect itself. */
     cr::VideoOptions vo = cfg_.video;
+    if (gauges) vo.map_updates = false;
     vo.gauge_mask = gauges;
     scaling_ = false;
     const uint32_t sw = q.w & ~3u, sh = q.h & ~3u;

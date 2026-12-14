@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+CarPlay builds with a selectable phone card show its own switch alongside the instrument turn card.
+
 ## 0.7.3
 
 - 修复高清投屏生效后分辨率状态显示。

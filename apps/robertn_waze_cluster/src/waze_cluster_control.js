@@ -938,6 +938,32 @@ class WazeClusterControl extends EventEmitter {
             (!fullview && ((ps.res && ps.res !== SIZE) || ps.safe)) || ps.mapurl === 'outdated');
     }
 
+    /* The card drawn by the phone is independent of the card drawn over the map. */
+    hasPhoneCard() {
+        const card = this.patchStatus && this.patchStatus.clusterCard;
+        return this.connectedPatch() && !!(card && card.supported);
+    }
+
+    phoneCardText() {
+        const card = this.patchStatus && this.patchStatus.clusterCard;
+        return t("Hide phone's turn card") + afterRestart(card && card.pending);
+    }
+
+    phoneCardHidden() {
+        const card = this.patchStatus && this.patchStatus.clusterCard;
+        return !!(card && card.hidden);
+    }
+
+    canTogglePhoneCard() {
+        return this.hasPhoneCard() && !this.busy() && !this.patchStatus.clusterCard.pending;
+    }
+
+    togglePhoneCard() {
+        if (this.canTogglePhoneCard()) {
+            this.patch.send({ cmd: 'cp-card', value: this.phoneCardHidden() ? 'shown' : 'hidden' });
+        }
+    }
+
     /* ---- the turn card over the map ---- */
     /* Where the render draws the turn card, as it last said: 'off',
      * 'bottom' or 'top'; null while it has not (not connected, or a tool

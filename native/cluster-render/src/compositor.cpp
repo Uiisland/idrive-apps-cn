@@ -593,7 +593,7 @@ uint32_t Compositor::add_video(uint64_t owner, int target, const LayerParams &lp
         if (!edge_fx_[2])
             log_warn("map dictionary unavailable: %s", why.c_str());
     }
-    const bool indexed = map && !vp.gauge_mask && map_fx_ && edge_fx_[2];
+    const bool indexed = map && map_fx_ && edge_fx_[2];
     e.layer.reset(new VideoLayer(id, target, ++seq_, pacer_for(target), vp.gauge_mask ? gauge_atlas_fx_ : atlas_fx_,
                                  vp.gauge_mask ? gauge_block_fx_ : (indexed ? map_fx_ : block_fx_),
                                  vp, now_ms, indexed));

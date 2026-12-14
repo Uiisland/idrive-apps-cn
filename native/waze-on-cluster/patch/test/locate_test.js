@@ -668,6 +668,14 @@ try {
         return out;
     }
     var full = planEdits(synthetic.build({}).buf).edits;
+    var cardPlan = path.join(dir, 'phone-card.plan');
+    r = run(['plan', '--target', tgt, '--panel', 'high', '--phone-card', '--out', cardPlan]);
+    var cardOverlay = r.code === 0 ? run(['overlay', '--target', tgt, '--plan', cardPlan]) : r;
+    ok('optional phone card uses the ETA page, its safe area and the same 30-fps cap', cardOverlay.code === 0 &&
+        /^showui:\s+PATCHED WITH ETA/m.test(cardOverlay.out) &&
+        /safe 504x368 at 286,72/.test(cardOverlay.out) &&
+        /^fps:\s+PATCHED/m.test(cardOverlay.out), cardOverlay.out);
+
     [['not found', { fpsAlone: true }, 'max FPS: no other display given its max FPS'],
      ['already 30', { fpsValue: 30 }, 'max FPS: the displays already ask for 30, not above 30']].forEach(function (t) {
         var nf = synthetic.build(t[1]).buf;
