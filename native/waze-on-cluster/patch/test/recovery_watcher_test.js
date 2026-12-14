@@ -62,7 +62,13 @@ show)
     case "$u" in -p) break;; esac
     [ $first = 1 ] || echo
     first=0
-    cat "$D/units/$u" 2>/dev/null
+    if [ "$u" = carplay.service ] && [ -r "$D/units/$u" ]; then
+      snapshot=$(cat "$D/units/$u")
+      printf '%s\n' "$snapshot" | sed -n 's/^InvocationID=//p' >> "$D/shown-carplay"
+      printf '%s\n' "$snapshot"
+    else
+      cat "$D/units/$u" 2>/dev/null
+    fi
   done ;;
 is-system-running) if [ -e "$D/stopping" ]; then echo stopping; else echo running; fi ;;
 start) echo "$2" >> "$D/started"; if [ -e "$D/start-fails" ]; then echo "Job for $2 failed." >&2; exit 1; fi; [ -x "$D/on-start" ] && "$D/on-start" "$2" ;;
@@ -121,6 +127,7 @@ function world(impl, opts) {
     w.record = (name) => readJson(p('var', 'inmem-' + (name || 'carplay') + '.json'));
     w.calls = () => { try { return fs.readFileSync(p('calls'), 'utf8').split('\n').filter(Boolean); } catch (e) { return []; } };
     w.started = () => { try { return fs.readFileSync(p('started'), 'utf8').split('\n').filter(Boolean); } catch (e) { return []; } };
+    w.shownCarplay = () => { try { return fs.readFileSync(p('shown-carplay'), 'utf8').split('\n').filter(Boolean); } catch (e) { return []; } };
     w.armed = (name) => fs.existsSync(p('run', (name || 'carplay') + '.env'));
 
     /* The unit as systemctl shows it. */
@@ -314,8 +321,7 @@ test('a proven patch: the first crash starts carplay again, the second in the sa
     await sleep(200);
     w.ends('carplay', 'run-1', 4001, 'crash');
     await until(() => w.started().length === 1, 9000, 'the first start');
-    await until(() => w.calls().filter((c) => /^show carplay\.service .*InvocationID/.test(c)).length >= 3, 5000, 'the new run probed');
-    await sleep(200);
+    await until(() => w.shownCarplay().filter((run) => run === 'run-2').length >= 2, 5000, 'the new run observed');
     w.ends('carplay', 'run-2', 4002, 'crash');
     await until(() => { const r = w.record(); return r && r.enabled === false; }, 5000, 'turned off');
     await sleep(300);
